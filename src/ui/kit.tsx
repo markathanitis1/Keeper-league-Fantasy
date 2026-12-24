@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { Star, X } from 'lucide-react';
+import { toggleFav } from '../actions';
 import type { Player } from '../engine/types';
 import { sgn } from '../engine/model';
 import { useApp } from '../app-context';
@@ -109,3 +110,16 @@ export function useToast() {
 }
 
 export const who = (p: Player) => `${p.c} · ${p.a}yo`;
+
+export function StarBtn({ id, name }: { id: string; name: string }) {
+  const { c } = useApp();
+  const on = c.S.fav.includes(id);
+  return (
+    <button className="star" aria-pressed={on} aria-label={on ? `Remove ${name} from shortlist` : `Add ${name} to shortlist`} title={on ? 'On your shortlist' : 'Add to shortlist'}
+      onClick={e => { e.stopPropagation(); toggleFav(id); }}>
+      <Star size={19} fill={on ? 'currentColor' : 'none'} aria-hidden="true" />
+    </button>
+  );
+}
+
+export const posColour = (p: Player) => `var(--${p.pos.includes('FWD') ? 'FWD' : p.pos[0]})`;

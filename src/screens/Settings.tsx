@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronRight, Download, TrendingUp, Upload, Users } from 'lucide-react';
+import { ArrowLeftRight, ChevronRight, Columns3, Download, TrendingUp, Upload, Users } from 'lucide-react';
 import { useApp } from '../app-context';
 import { backup, resetAll, restore, setImport, update, useStore } from '../store';
 import { importFiles, setGut } from '../actions';
@@ -30,6 +30,8 @@ export function Settings() {
   return (
     <div className="stack" style={{ maxWidth: 980 }}>
       <nav className="grid g2" aria-label="More pages">
+        <button className="card click row" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => go('trades')}><ArrowLeftRight aria-hidden="true" /><span className="grow"><b>Trade lab</b><br /><span className="m sm">Build a trade or find fair ones</span></span><ChevronRight aria-hidden="true" /></button>
+        <button className="card click row" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => go('compare')}><Columns3 aria-hidden="true" /><span className="grow"><b>Compare players</b><br /><span className="m sm">Up to three side by side{c.S.cmp.length ? ` · ${c.S.cmp.length} picked` : ''}</span></span><ChevronRight aria-hidden="true" /></button>
         <button className="card click row" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => go('teams')}><Users aria-hidden="true" /><span className="grow"><b>Scouting</b><br /><span className="m sm">Every team’s strengths, weaknesses and draft targets</span></span><ChevronRight aria-hidden="true" /></button>
         <button className="card click row" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => go('market')}><TrendingUp aria-hidden="true" /><span className="grow"><b>Buy & sell</b><br /><span className="m sm">Who to chase and who to move</span></span><ChevronRight aria-hidden="true" /></button>
       </nav>

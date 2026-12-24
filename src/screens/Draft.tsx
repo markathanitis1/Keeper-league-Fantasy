@@ -3,10 +3,12 @@ import { Search, SkipForward } from 'lucide-react';
 import { useApp } from '../app-context';
 import { crossCheck, recommend, type XRow } from '../engine/analysis';
 import { draftPlayer, passPick } from '../actions';
-import { Face, PlayerTags, PosBadges, Seg, who } from '../ui/kit';
+import { Face, PlayerTags, PosBadges, Seg, StarBtn, posColour, who } from '../ui/kit';
+import { DraftGrid, Tiers } from './DraftViews';
+import { goneBeforeMine, myPickPlan } from '../engine/insight';
 import type { Player } from '../engine/types';
 
-type Tab = 'board' | 'check' | 'log';
+type Tab = 'board' | 'tiers' | 'grid' | 'check' | 'log';
 type PosF = 'ALL' | 'DEF' | 'MID' | 'RUC' | 'FWD';
 type Sort = 'dr' | 'proj' | 'kv' | 'er' | 'cr' | 'kr' | 'a';
 
@@ -56,6 +58,7 @@ export function Draft() {
                       <div className="sm m">{i ? `Option ${i + 1}` : 'Top pick'} · {who(p)}</div>
                       <h3><button style={{ all: 'unset', cursor: 'pointer' }} onClick={() => openPlayer(p.id)}>{p.name}</button></h3>
                     </div>
+                    <span style={{ position: 'absolute', top: 6, right: 6 }}><StarBtn id={p.id} name={p.name} /></span>
                   </div>
                   <div className="nums"><span className="big">{p.proj}</span><span className="m sm">2027 proj<br />KV {p.kv}</span><span className="spacer" /><PosBadges pos={p.pos} /></div>
                   <div className="tags">
@@ -73,10 +76,12 @@ export function Draft() {
 
         <section aria-label="Players">
           <div className="section-h">
-            <Seg label="View" value={tab} onChange={setTab} options={[['board', 'Player board'], ['check', 'Rankings cross-check'], ['log', `Draft log (${n})`]]} />
+            <Seg label="View" value={tab} onChange={setTab} options={[['board', 'Player board'], ['tiers', 'Tiers'], ['grid', 'Draft grid'], ['check', 'Cross-check'], ['log', `Log (${n})`]]} />
             <span className="m sm">{c.avail().length} free agents · {c.TEAMS.reduce((s, t) => s + c.spots(t), 0)} list spots to fill</span>
           </div>
           {tab === 'board' && <Board onDraft={draft} canDraft={!done} />}
+          {tab === 'tiers' && <Tiers onDraft={draft} />}
+          {tab === 'grid' && <DraftGrid />}
           {tab === 'check' && <Check />}
           {tab === 'log' && <Log />}
         </section>
@@ -94,8 +99,9 @@ export function Draft() {
           </div>
         </div>
         <div className="card">
-          <div className="card-h"><h3>Your picks</h3><p>{c.myPicks().length} left for {c.spots(me)} spots{c.myPicks().length > c.spots(me) ? `: ${c.myPicks().length - c.spots(me)} spare to trade` : ''}</p></div>
-          <div className="row" style={{ gap: 6 }}>{c.myPicks().map(k => <span key={k} className="tag">#{k}</span>)}</div>
+          <div className="card-h"><h3>Your pick plan</h3><p>{c.myPicks().length} picks for {c.spots(me)} spots{c.myPicks().length > c.spots(me) ? `: ${c.myPicks().length - c.spots(me)} spare to trade` : ''}. Who the mock expects at each.</p></div>
+          <AsidePlan />
+          <button className="btn small" style={{ marginTop: 10 }} onClick={() => setTab('grid')}>See the full draft grid</button>
         </div>
         <div className="card">
           <div className="card-h"><h3>Latest picks</h3></div>
@@ -111,12 +117,14 @@ function Board({ onDraft, canDraft }: { onDraft: (p: Player) => void; canDraft: 
   const [q, setQ] = useState('');
   const [pos, setPos] = useState<PosF>('ALL');
   const [sort, setSort] = useState<Sort>('dr');
-  const [only, setOnly] = useState<'all' | 'draftees' | 'rl' | 'young' | 'gone'>('all');
+  const [only, setOnly] = useState<'all' | 'fav' | 'draftees' | 'rl' | 'young' | 'gone'>('all');
+  const [view, setView] = useState<'list' | 'cards'>(() => (matchMedia('(max-width: 760px)').matches ? 'cards' : 'list'));
+  const { gone: goneSet } = useMemo(() => goneBeforeMine(c), [c]);
   const ar = useMemo(() => { const m: Record<string, number> = {}; [...c.avail()].sort((a, b) => a.score - b.score).forEach((p, i) => (m[p.id] = i + 1)); return m; }, [c]);
   const draftedIds = useMemo(() => new Set(c.S.draft.map(d => d.id)), [c]);
   const key: Record<Sort, (p: Player) => number> = { dr: p => p.dr, proj: p => -p.proj, kv: p => -p.kv, er: p => p.er ?? 999, cr: p => p.cr ?? 999, kr: p => p.kr ?? 999, a: p => p.a };
   const ql = q.trim().toLowerCase();
-  const rows = c.P.filter(p => (only === 'gone' ? draftedIds.has(p.id) : !c.owner(p)) && (pos === 'ALL' || p.pos.includes(pos)) && (only !== 'draftees' || p.dp) && (only !== 'rl' || p.rl) && (only !== 'young' || p.a <= 21) && (!ql || (p.name + ' ' + p.c).toLowerCase().includes(ql))).sort((a, b) => key[sort](a) - key[sort](b));
+  const rows = c.P.filter(p => (only === 'gone' ? draftedIds.has(p.id) : !c.owner(p)) && (pos === 'ALL' || p.pos.includes(pos)) && (only !== 'fav' || c.S.fav.includes(p.id)) && (only !== 'draftees' || p.dp) && (only !== 'rl' || p.rl) && (only !== 'young' || p.a <= 21) && (!ql || (p.name + ' ' + p.c).toLowerCase().includes(ql))).sort((a, b) => key[sort](a) - key[sort](b));
   const shown = rows.slice(0, 120);
   return (
     <>
@@ -128,36 +136,59 @@ function Board({ onDraft, canDraft }: { onDraft: (p: Player) => void; canDraft: 
         </div>
         <Seg label="Position" value={pos} onChange={setPos} options={[['ALL', 'All'], ['DEF', 'DEF'], ['MID', 'MID'], ['RUC', 'RUC'], ['FWD', 'FWD']]} />
         <select className="input" style={{ width: 'auto' }} aria-label="Show" value={only} onChange={e => setOnly(e.target.value as typeof only)}>
-          <option value="all">All free agents</option><option value="draftees">2026 draftees</option><option value="rl">Rookie-list eligible</option><option value="young">21 and under</option><option value="gone">Already drafted</option>
+          <option value="all">All free agents</option><option value="fav">My shortlist</option><option value="draftees">2026 draftees</option><option value="rl">Rookie-list eligible</option><option value="young">21 and under</option><option value="gone">Already drafted</option>
         </select>
         <select className="input" style={{ width: 'auto' }} aria-label="Sort by" value={sort} onChange={e => setSort(e.target.value as Sort)}>
           <option value="dr">Sort: draft rank</option><option value="proj">Sort: 2027 projection</option><option value="kv">Sort: keeper value</option><option value="er">Sort: expert rank</option><option value="cr">Sort: community rank</option><option value="kr">Sort: personal rank</option><option value="a">Sort: youngest</option>
         </select>
+        <Seg label="Layout" value={view} onChange={setView} options={[['list', 'List'], ['cards', 'Cards']]} />
       </div>
+      {view === 'cards' ? (
+        <div className="board-card-grid" role="list">
+          {shown.map(p => {
+            const o = c.owner(p), g = goneSet.has(p.id);
+            return (
+              <article key={p.id} role="listitem" className="pcard" style={{ ['--pc' as string]: posColour(p) }} onClick={() => openPlayer(p.id)}>
+                <span className="rk" aria-label={`Rank ${ar[p.id] ?? ''}`}>{ar[p.id] ?? ''}</span>
+                <div className="top-row"><Face p={p} /><div style={{ minWidth: 0 }}><div className="nm">{p.name}</div><div className="sm m">{who(p)}</div></div></div>
+                <div className="row" style={{ gap: 10, alignItems: 'baseline' }}><span className="big" style={{ fontSize: 30 }}>{p.proj}</span><span className="sm m">proj · KV <b className={p.kv >= 0 ? 'up' : 'dn'}>{p.kv}</b></span><span className="spacer" /><PosBadges pos={p.pos} /></div>
+                {g && !o && <span className="status gone">Likely gone before your pick</span>}
+                <PlayerTags p={p} max={3} />
+                <div className="row" style={{ marginTop: 'auto', gap: 6 }}>
+                  {o ? <span className="sm m">{o}</span> : canDraft && <button className="btn small" onClick={e => { e.stopPropagation(); onDraft(p); }}>Draft</button>}
+                  <span className="spacer" /><StarBtn id={p.id} name={p.name} />
+                </div>
+              </article>
+            );
+          })}
+          {!shown.length && <p className="empty">No players match.</p>}
+        </div>
+      ) : (
       <div className="card" style={{ padding: 0 }}>
         <div className="prow prow-h" aria-hidden="true"><span>Rank</span><span /><span>Player</span><span>2027</span><span>KV</span><span>Expert / Comm / Pers</span><span /></div>
         <div role="list">
           {shown.map(p => {
             const o = c.owner(p);
             return (
-              <div key={p.id} role="listitem" className="prow click" onClick={() => openPlayer(p.id)}>
+              <div key={p.id} role="listitem" className="prow click" data-pos style={{ ['--pc' as string]: posColour(p) }} onClick={() => openPlayer(p.id)}>
                 <span className="rk">{ar[p.id] ?? '–'}</span>
                 <Face p={p} />
                 <div style={{ minWidth: 0 }}>
                   <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><button className="nm" style={{ all: 'unset', cursor: 'pointer', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} onClick={e => { e.stopPropagation(); openPlayer(p.id); }}>{p.name}</button><PosBadges pos={p.pos} /></div>
-                  <div className="sm m" style={{ marginBottom: 3 }}>{who(p)}{p.av != null ? ` · 2026 avg ${p.av} (${p.g ?? 0})` : ''}</div>
+                  <div className="sm m" style={{ marginBottom: 3 }}>{who(p)}{p.av != null ? ` · 2026 avg ${p.av} (${p.g ?? 0})` : ''}{goneSet.has(p.id) && !o ? <span className="status gone" style={{ marginLeft: 8 }}>gone before your pick</span> : null}</div>
                   <PlayerTags p={p} max={3} />
                 </div>
                 <span className="proj">{p.proj}</span>
                 <span className={'kv ' + (p.kv >= 0 ? 'up' : 'dn')}>{p.kv}</span>
                 <span className="srcs">E {p.er ?? '–'} · C {p.cr ?? '–'}<br />P {p.kr ?? '–'}</span>
-                <span style={{ textAlign: 'right' }}>{o ? <span className="sm m">{o}</span> : canDraft && <button className="btn small" onClick={e => { e.stopPropagation(); onDraft(p); }}>Draft</button>}</span>
+                <span className="row" style={{ justifyContent: 'flex-end', gap: 2, flexWrap: 'nowrap' }}>{o ? <span className="sm m">{o}</span> : canDraft && <button className="btn small" onClick={e => { e.stopPropagation(); onDraft(p); }}>Draft</button>}<StarBtn id={p.id} name={p.name} /></span>
               </div>
             );
           })}
           {!shown.length && <p className="empty">No players match.</p>}
         </div>
       </div>
+      )}
       <p className="note" style={{ marginTop: 10 }}>{rows.length > 120 ? `Showing 120 of ${rows.length}. Search or filter to narrow. ` : ''}Rank is the draft rank among players still available. Tap a player for every number, his profile and your own call on him.</p>
     </>
   );
@@ -209,3 +240,20 @@ function LogList({ limit }: { limit?: number }) {
   );
 }
 function Log() { return <div className="card"><LogList /></div>; }
+
+function AsidePlan() {
+  const { c, openPlayer } = useApp();
+  const plan = myPickPlan(c).slice(0, 6);
+  if (!plan.length) return <p className="m sm">No picks left.</p>;
+  return (
+    <div className="list">
+      {plan.map(x => (
+        <div key={x.k} className={'li' + (x.p ? ' click' : '')} onClick={x.p ? () => openPlayer(x.p!.id) : undefined}>
+          <span className="num" style={{ width: 38, color: 'var(--hi)' }}>#{x.k + 1}</span>
+          {x.p ? <Face p={x.p} size="sm" /> : null}
+          <div className="grow"><div className="name">{x.p ? x.p.name : 'Spare pick'}</div><div className="sub">{x.p ? `${x.p.p} · ${x.p.proj} proj` : 'List full: trade it'}</div></div>
+        </div>
+      ))}
+    </div>
+  );
+}

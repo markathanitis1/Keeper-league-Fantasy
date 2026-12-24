@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Lock, Plus } from 'lucide-react';
+import { Camera, Columns3, Lock, Plus } from 'lucide-react';
 import { useApp } from '../app-context';
-import { Face, PlayerTags, PosBadges, Seg, Sheet, Spark, savePhoto } from '../ui/kit';
-import { addToTrade, draftPlayer, promote, setGut, toggleFlag } from '../actions';
-import { r1, sgn } from '../engine/model';
+import { Face, PlayerTags, PosBadges, Seg, Sheet, Spark, StarBtn, savePhoto } from '../ui/kit';
+import { FormBars, PctBars, RangeBar, Waterfall } from '../ui/charts';
+import { availRank, explain, percentiles, range } from '../engine/insight';
+import { availability } from '../ui/status';
+import { addToTrade, draftPlayer, promote, setGut, toggleCmp, toggleFlag } from '../actions';
+import { sgn } from '../engine/model';
 
 export function PlayerSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { c } = useApp();
@@ -21,6 +24,7 @@ function Body({ id, onClose }: { id: string; onClose: () => void }) {
   const [note, setNote] = useState(g.note ?? '');
   useEffect(() => { setAdj(String(g.adj ?? 0)); setNote(g.note ?? ''); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const saveGut = (patch: Partial<typeof g>) => setGut(p.id, { ...g, ...patch });
+  const why = explain(c, p), rg = range(p), pc = percentiles(c, p), av = availability(c, p);
   const stat = (label: string, v: unknown, cls = '') => <div className="stat"><b className={cls}>{v == null || v === '' ? '–' : String(v)}</b><span>{label}</span></div>;
 
   return (
@@ -34,8 +38,9 @@ function Body({ id, onClose }: { id: string; onClose: () => void }) {
         <div style={{ minWidth: 0 }}>
           <h2 style={{ fontSize: 28 }}>{p.name}</h2>
           <div className="row" style={{ gap: 8, marginTop: 4 }}><PosBadges pos={p.pos} /><span className="m sm">{p.c} · {p.a} years · {p.cg ?? 0} games</span></div>
-          <div className="sm" style={{ marginTop: 4 }}>{owner ? <>Owned by <b>{mine ? 'you' : c.tn(owner)}</b></> : <span className="up">Free agent</span>}</div>
+          <div className="sm" style={{ marginTop: 4 }}>{owner ? <>Owned by <b>{mine ? 'you' : c.tn(owner)}</b></> : <span className={'status ' + av.cls}>{av.text}</span>}</div>
         </div>
+        <StarBtn id={p.id} name={p.name} />
       </div>
       <PlayerTags p={p} />
 
@@ -44,15 +49,38 @@ function Body({ id, onClose }: { id: string; onClose: () => void }) {
         {owner && <button className="btn" onClick={() => { addToTrade(c, p.id); toast(mine ? 'Added to “you give”' : 'Added to “you get”'); onClose(); go('trades'); }}><Plus size={16} aria-hidden="true" />{mine ? 'Offer in a trade' : 'Trade for him'}</button>}
         {mine && <button className="btn" onClick={() => toggleFlag(p.id)}><Lock size={16} aria-hidden="true" />{c.S.flag[p.id] === 'keep' ? 'Untouchable' : c.S.flag[p.id] === 'sell' ? 'Trade at evens' : 'Set status'}</button>}
         {mine && p.rk && !c.active(p) && <button className="btn" onClick={() => promote(p.id)}>Promote from rookie list</button>}
+        <button className="btn" aria-pressed={c.S.cmp.includes(p.id)} onClick={() => { const on = c.S.cmp.includes(p.id); toggleCmp(p.id); toast(on ? 'Removed from compare' : 'Added to compare'); }}><Columns3 size={16} aria-hidden="true" />{c.S.cmp.includes(p.id) ? 'In compare' : 'Compare'}</button>
+        {c.S.cmp.length > 0 && <button className="btn ghost" onClick={() => { onClose(); go('compare'); }}>Open compare ({c.S.cmp.length})</button>}
       </div>
 
       <div className="card"><div className="stats">
-        {stat('2027 proj', p.proj)}{stat('Site', p.pj)}{stat('Ours', p.my, p.my - p.pj >= 3 ? 'up' : p.my - p.pj <= -3 ? 'dn' : '')}{stat('Keeper value', p.kv, p.kv >= 0 ? 'up' : 'dn')}{stat('Draft rank', p.dr)}
+        {stat('2027 proj', p.proj)}{stat('Keeper value', p.kv, p.kv >= 0 ? 'up' : 'dn')}{stat('Board rank', availRank(c, p) ?? '–')}{stat('2028', Math.round(p.y[1]))}{stat('2029', Math.round(p.y[2]))}
       </div>
-        <p className="note" style={{ marginTop: 10 }}>3-year view: {r1(p.y[0])} → {r1(p.y[1])} → {r1(p.y[2])}</p>
+        <div style={{ marginTop: 14 }}>
+          <div className="row" style={{ justifyContent: 'space-between' }}><h4>Likely 2027 range</h4><span className={'tag ' + (rg.label === 'Safe' ? 'ok' : rg.label === 'Steady' ? 'info' : rg.label === 'Volatile' ? 'gold' : 'hot')}>{rg.label}</span></div>
+          <RangeBar p={p} r={rg} />
+          <p className="note">{rg.why} An estimate from how much his scores have moved, his games and his age.</p>
+        </div>
       </div>
 
-      <div className="card"><h4 style={{ marginBottom: 10 }}>Form</h4><div className="stats">
+      <div className="card">
+        <h4 style={{ marginBottom: 10 }}>Why {p.proj}?</h4>
+        <Waterfall steps={why.steps} />
+        {why.note && <p className="note" style={{ marginTop: 8 }}>{why.note}</p>}
+        <p className="note" style={{ marginTop: 8 }}>League site alone: {p.pj}. Our model alone: {why.steps.find(s => s.label === 'Our projection')?.v ?? p.my}.{g.adj ? ` Your call adds ${sgn(g.adj)}.` : ''}</p>
+      </div>
+
+      <div className="card">
+        <h4 style={{ marginBottom: 10 }}>Scoring history</h4>
+        <FormBars p={p} />
+      </div>
+
+      <div className="card">
+        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}><h4>Against other {pc.pos === 'FWD' ? 'forwards' : pc.pos === 'DEF' ? 'defenders' : pc.pos === 'RUC' ? 'rucks' : 'midfielders'}</h4><span className="sm m">{pc.pool} players averaging 45+</span></div>
+        <PctBars rows={pc.rows} />
+      </div>
+
+      <div className="card"><h4 style={{ marginBottom: 10 }}>Season stats</h4><div className="stats">
         {stat('2026 avg', p.av)}{stat('Last 5', p.l5)}{stat('Last 3', p.l3)}{stat('Games', p.g)}{stat('TOG %', p.tog)}{stat('2025 avg', p.a25)}{stat('2024 avg', p.a24)}
       </div>
         {(p.cba6 != null || p.ki6 != null) && <div className="row" style={{ marginTop: 12, gap: 18 }}>

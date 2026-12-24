@@ -65,3 +65,18 @@ export async function importFiles(c: Ctx, base: { n: string; c: string }[], file
   void c;
   return msgs.join(' · ');
 }
+
+export function toggleFav(id: string) {
+  update(s => ({ fav: s.fav.includes(id) ? s.fav.filter(x => x !== id) : [...s.fav, id] }));
+}
+export function moveFav(id: string, by: number) {
+  update(s => {
+    const f = [...s.fav], i = f.indexOf(id), j = Math.max(0, Math.min(f.length - 1, i + by));
+    if (i < 0 || i === j) return {};
+    f.splice(i, 1); f.splice(j, 0, id);
+    return { fav: f };
+  });
+}
+export function toggleCmp(id: string) {
+  update(s => ({ cmp: s.cmp.includes(id) ? s.cmp.filter(x => x !== id) : [...s.cmp, id].slice(-3) }));
+}

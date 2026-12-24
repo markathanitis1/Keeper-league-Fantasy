@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, ClipboardList, Radar, Settings as Cog, Shirt, TrendingUp, Undo2, Users } from 'lucide-react';
+import { ArrowLeftRight, ClipboardList, Columns3, Radar, Settings as Cog, Shirt, Star, TrendingUp, Undo2, Users } from 'lucide-react';
 import { buildCtx } from './engine/league';
 import { loadLeague, undo, useStore } from './store';
 import { AppContext, type AppApi, type Route } from './app-context';
@@ -12,12 +12,16 @@ import { Trades } from './screens/Trades';
 import { Teams } from './screens/Teams';
 import { Market } from './screens/Market';
 import { Settings } from './screens/Settings';
+import { Shortlist } from './screens/Shortlist';
+import { Compare } from './screens/Compare';
 
 const NAV: { r: Route; label: string; short: string; icon: typeof Users; mobile: boolean }[] = [
   { r: 'draft', label: 'Draft room', short: 'Draft', icon: ClipboardList, mobile: true },
+  { r: 'shortlist', label: 'Shortlist', short: 'Shortlist', icon: Star, mobile: true },
   { r: 'predict', label: 'Predictor', short: 'Predict', icon: Radar, mobile: true },
   { r: 'lineup', label: 'My lineup', short: 'Lineup', icon: Shirt, mobile: true },
-  { r: 'trades', label: 'Trade lab', short: 'Trades', icon: ArrowLeftRight, mobile: true },
+  { r: 'trades', label: 'Trade lab', short: 'Trades', icon: ArrowLeftRight, mobile: false },
+  { r: 'compare', label: 'Compare', short: 'Compare', icon: Columns3, mobile: false },
   { r: 'teams', label: 'Scouting', short: 'Teams', icon: Users, mobile: false },
   { r: 'market', label: 'Buy & sell', short: 'Market', icon: TrendingUp, mobile: false },
   { r: 'settings', label: 'Settings & data', short: 'More', icon: Cog, mobile: true }
@@ -53,7 +57,7 @@ export default function App() {
   const round = Math.floor(c.S.draft.length / 12) + 1;
   const draftDone = c.S.draft.length >= c.S.order.length && c.S.order.length > 0;
 
-  const Screen = { draft: Draft, predict: Predict, lineup: Lineup, trades: Trades, teams: Teams, market: Market, settings: Settings }[route];
+  const Screen = { draft: Draft, shortlist: Shortlist, compare: Compare, predict: Predict, lineup: Lineup, trades: Trades, teams: Teams, market: Market, settings: Settings }[route];
   const navBtn = (n: (typeof NAV)[0], short = false) => {
     const I = n.icon;
     return <a key={n.r} href={'#/' + n.r} className="nav-btn" aria-current={route === n.r ? 'page' : undefined}><I size={short ? 22 : 19} aria-hidden="true" /><span>{short ? n.short : n.label}</span></a>;

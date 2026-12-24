@@ -3,17 +3,34 @@ import { useApp } from '../app-context';
 import { ord, scouting } from '../engine/analysis';
 import { LINES } from '../engine/types';
 import { Bar } from '../ui/kit';
+import { Heat, WindowChart } from '../ui/charts';
+import { windows } from '../engine/insight';
 
 export function Teams() {
   const { c, openPlayer } = useApp();
   const data = useMemo(() => scouting(c), [c]);
+  const win = useMemo(() => windows(c), [c]);
+  const ages = [...win].sort((a, b) => a.age22 - b.age22), amin = Math.min(...ages.map(a => a.age22)) - 1, amax = Math.max(...ages.map(a => a.age22));
   const [openT, setOpenT] = useState<string | null>(null);
   const max = Math.max(...data.map(d => d.total)), min = Math.min(...data.map(d => d.total)) * 0.9;
   return (
     <div className="stack">
       <div className="section-h"><div><h2>Every team, scouted</h2><p>Strengths and weaknesses rank each team’s starters at every line against the other 11. Likely targets come from the mock draft. Trade angle shows what you could swap with them.</p></div></div>
-      <div className="card"><div className="card-h"><h3>Best 22 ladder</h3></div>
-        <div className="bars">{data.map(d => <Bar key={d.t} me={d.t === c.S.me} label={`${d.rank}. ${d.t}`} value={d.total - min} max={max - min} right={Math.round(d.total)} />)}</div>
+      <div className="card">
+        <div className="card-h"><h3>Contending windows: 2027 to 2029</h3><p>Each team’s projected best 22 for the next three seasons, after the predicted draft. Lines going up are building; lines going down are ageing out.</p></div>
+        <WindowChart data={win} me={c.S.me} />
+      </div>
+      <div className="grid g2">
+        <div className="card"><div className="card-h"><h3>Best 22 ladder</h3><p>Today’s lists, before the draft.</p></div>
+          <div className="bars">{data.map(d => <Bar key={d.t} me={d.t === c.S.me} label={`${d.rank}. ${d.t}`} value={d.total - min} max={max - min} right={Math.round(d.total)} />)}</div>
+        </div>
+        <div className="card"><div className="card-h"><h3>Average age of each best 22</h3><p>After the predicted draft. Youngest first.</p></div>
+          <div className="bars">{ages.map(d => <Bar key={d.t} me={d.t === c.S.me} label={d.t} value={d.age22 - amin} max={amax - amin} right={d.age22} />)}</div>
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-h"><h3>Strength by position</h3><p>Rank (1 is best) and starting points at each position after the predicted draft. Darker cells are stronger.</p></div>
+        <Heat data={win} me={c.S.me} />
       </div>
       <div className="grid g2">
         {data.map(d => {

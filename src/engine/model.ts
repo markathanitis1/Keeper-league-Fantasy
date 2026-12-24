@@ -25,27 +25,32 @@ export function toPlayers(raw: RawPlayer[]): Player[] {
   }));
 }
 
+export interface Parts { form: number | null; w: number; fb: number; prior: number | null; age: number; cba: number; ki: number; tags: number; total: number }
+/** The pieces of our own projection, before the league-site blend and gut calls. */
+export function ourParts(p: Player): Parts {
+  if (p.c === 'TAS') return { form: null, w: 0, fb: 0, prior: null, age: 0, cba: 0, ki: 0, tags: 0, total: 0 };
+  const g = p.g || 0;
+  const form = g > 0 ? 0.5 * (p.av ?? p.pj) + 0.3 * (p.l5 ?? p.av ?? p.pj) + 0.2 * (p.l3 ?? p.av ?? p.pj) : null;
+  const w = Math.min(g, 14) / 14;
+  const prior = p.a25 != null ? (p.a24 != null ? 0.75 * p.a25 + 0.25 * p.a24 : p.a25) : null;
+  const fb = prior != null && (p.cg ?? 0) >= 10 ? 0.6 * p.pj + 0.4 * prior : p.pj;
+  const age = grow(p.a) * 0.6;
+  const cba = !p.old && p.cba6 != null && p.cba != null && p.pos.includes('MID') ? Math.max(-4, Math.min(5, (p.cba6 - p.cba) * 0.12)) : 0;
+  const ki = !p.old && p.ki6 != null && p.ki != null && p.pos.includes('DEF') ? Math.max(-3, Math.min(4, (p.ki6 - p.ki) * 1.5)) : 0;
+  let tags = 0;
+  if (p.dt && !(g > 0)) {
+    const t = p.dt;
+    tags = (t.includes('Early Impact') ? 3 : 0) + (t.includes('Senior Experience') ? 1.5 : 0) + (t.includes('Ball Magnet') ? 1.5 : 0) - (t.includes('Injury') ? 3 : 0);
+  }
+  const total = Math.max(0, w * (form ?? 0) + (1 - w) * fb + age + cba + ki + tags);
+  return { form, w, fb, prior, age, cba, ki, tags, total };
+}
+
 /** Projections, keeper value and draft score for every player. Mutates the players. */
 export function model(P: Player[], S: State) {
   const ws = S.site / 100, disc = DISC[S.mode];
   for (const p of P) {
-    let my: number;
-    if (p.c === 'TAS') my = 0;
-    else {
-      const g = p.g || 0;
-      const f = 0.5 * (p.av ?? p.pj) + 0.3 * (p.l5 ?? p.av ?? p.pj) + 0.2 * (p.l3 ?? p.av ?? p.pj);
-      const w = Math.min(g, 14) / 14;
-      const prior = p.a25 != null ? (p.a24 != null ? 0.75 * p.a25 + 0.25 * p.a24 : p.a25) : null;
-      const fb = prior != null && (p.cg ?? 0) >= 10 ? 0.6 * p.pj + 0.4 * prior : p.pj;
-      my = w * f + (1 - w) * fb + grow(p.a) * 0.6;
-      if (!p.old && p.cba6 != null && p.cba != null && p.pos.includes('MID')) my += Math.max(-4, Math.min(5, (p.cba6 - p.cba) * 0.12));
-      if (!p.old && p.ki6 != null && p.ki != null && p.pos.includes('DEF')) my += Math.max(-3, Math.min(4, (p.ki6 - p.ki) * 1.5));
-      if (p.dt && !((p.g ?? 0) > 0)) {
-        const t = p.dt;
-        my += (t.includes('Early Impact') ? 3 : 0) + (t.includes('Senior Experience') ? 1.5 : 0) + (t.includes('Ball Magnet') ? 1.5 : 0) - (t.includes('Injury') ? 3 : 0);
-      }
-      my = Math.max(0, my);
-    }
+    const my = ourParts(p).total;
     const gut = S.gut[p.id];
     const gA = gut?.adj || 0, out = !!gut?.out;
     p.my = r1(Math.max(0, my + gA));

@@ -65,6 +65,8 @@ export interface State {
   sel: Record<string, string>;
   gut: Record<string, Gut>;
   theme: 'dark' | 'light' | 'system';
+  fav: string[];
+  cmp: string[];
   seeded?: number;
   t: number;
 }
