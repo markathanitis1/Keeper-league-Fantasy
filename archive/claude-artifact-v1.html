@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Howes It Going HQ</title>
+<meta name="claude:search" content="Howes It Going HQ: a year-round AFL Fantasy keeper league helper for drafting, lineups and trades. See every team's kept players, the pool of players available on draft day ranked by projection, keeper value, expert and community rankings and centre bounce trends, then mark picks live, test trades between teams and find players to buy or sell. Green footy-oval header with a red accent and scoreboard-style type, like a fantasy football draft war room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4fa,#0a0e1c);--ink:light-dark(#0e1222,#eef1f9);--mute:light-dark(#5a6178,#9ca4bb);
+--line:light-dark(#dde1ee,#1f2742);--card:light-dark(#ffffff,#121a30);
+--field:light-dark(#1b36c9,#1a2d9e);--field2:light-dark(#13258f,#101c66);
+--acc:light-dark(#e0303f,#ff5865);--acc2:light-dark(#ff5a5f,#ff7b83);--shadow:0 1px 2px #0000000f,0 6px 18px -8px #0000002e;
+--red:light-dark(#c8102e,#ff5c70);--redbg:light-dark(#fde8eb,#3a1218);--up:light-dark(#0f7a45,#4fd18b);--upbg:light-dark(#e3f5eb,#123222);--gold:light-dark(#8a5a00,#f0c062);--goldbg:light-dark(#fff3d6,#33270c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:30px;margin-bottom:8px}h3{font-size:22px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border-radius:8px;padding:10px 14px;min-height:44px;background:var(--card);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#fff;border-color:var(--acc);box-shadow:0 4px 12px -4px var(--acc);font-weight:600}
+button.sm{min-height:36px;padding:5px 10px;font-size:14px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+input[type=checkbox]{min-height:auto;width:18px;height:18px;vertical-align:middle}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:repeating-linear-gradient(115deg,#ffffff00 0 46px,#ffffff08 46px 92px),radial-gradient(120% 140% at 90% 0%,#3d63ff 0,#1b36c9 45%,#0f1f78 100%);box-shadow:inset 0 -1px #ffffff22;color:#fff;padding:20px 0 0}
+header .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;color:#cfe5d8}
+header select{background:var(--field2);color:#fff;border-color:#ffffff40}
+.clock{display:flex;gap:10px;flex-wrap:wrap}
+.clock div{background:#ffffff17;border:1px solid #ffffff26;backdrop-filter:blur(4px);border-radius:10px;padding:8px 14px;text-align:center}
+.clock b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif}
+.clock span{font-size:13px;color:#cfe5d8}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav button{flex:none;background:transparent;border:0;color:#d6eadf;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px var(--acc)}
+main{padding:22px 0 60px}
+[hidden]{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:20px}
+.pick{box-shadow:var(--shadow);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.pick.best{background:linear-gradient(150deg,#ff5a5f,#c81e2e 70%);color:#fff;border-color:var(--acc);box-shadow:0 10px 24px -10px var(--acc)}
+.pick.best .m{color:#ffe0e5}.pick.best .tag{background:#ffffff26;color:#fff}
+.pick .big{font:700 34px/1 "Barlow Condensed",sans-serif}
+.pick button{margin-top:auto}.pick.best button{background:#fff;color:var(--acc);border-color:#fff;font-weight:600}
+.m{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap;margin:1px 2px 1px 0}
+.tag.hot{background:var(--redbg);color:var(--red);border-color:transparent}
+.tag.ok{background:var(--upbg);color:var(--up);border-color:transparent}
+.tag.gold{background:var(--goldbg);color:var(--gold);border-color:transparent}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--card)}
+.scroll{background:var(--card);border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--line)}
+tbody tr:hover td{background:light-dark(#f4f8f2,#15281e)}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:190px}
+th button{all:unset;cursor:pointer}th button:focus-visible{outline:2px solid var(--acc)}
+tr.mine td{background:var(--upbg)}tr.gone td{opacity:.45}
+.up{color:var(--up)}.dn{color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+.line{border-top:3px solid var(--field);padding-top:8px}
+.slot{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.slot.empty{color:var(--mute);font-style:italic}
+.total{font:700 52px/1 "Barlow Condensed",sans-serif}
+.panel{box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.li>div{flex:1}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 12px;margin:4px 4px 0 0}
+.chip button{min-height:30px;padding:0 9px;border-radius:99px}
+.hbar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 56px;gap:10px;align-items:center;padding:5px 0}
+.hbar i{display:block;height:20px;border-radius:6px;background:linear-gradient(90deg,#5b7cff,var(--field))}
+.hbar.me i{background:linear-gradient(90deg,var(--acc2),var(--acc))}.hbar.me span:first-child{font-weight:700}
+.hbar b{text-align:right}
+.hbar.w4{grid-template-columns:minmax(0,220px) minmax(0,1fr) 70px 90px}
+.scout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:6px 0 10px}
+.scout>div{background:light-dark(#f5f7fc,#172140);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.scout p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.sync{margin:6px 0 0;font-size:13px;color:#ffffffc0;display:flex;align-items:center;gap:6px}
+.sync:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffffff80}
+.sync.ok:before{background:#4ade80}.sync.saving:before{background:#facc15}.sync.err:before{background:#ff6b6b}
+.imp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+details.team{border-top:1px solid var(--line);padding:6px 0}
+details.team summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:8px 0;list-style:none}
+details.team summary::-webkit-details-marker{display:none}
+details.team summary h3{flex:1 1 200px}
+.diverge{position:relative;height:30px;background:var(--card);border-radius:8px;margin:10px 0;border:1px solid var(--line)}
+.diverge i{position:absolute;top:0;bottom:0;border-radius:6px}
+.diverge:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.verdict{font:700 34px/1.05 "Barlow Condensed",sans-serif}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+textarea{width:100%;min-height:200px;font:14px/1.4 ui-monospace,monospace}
+.spark{display:inline-flex;gap:1px;align-items:end;height:18px;vertical-align:middle}
+.spark i{display:block;width:3px;background:var(--field);border-radius:1px}
+.banner{background:var(--goldbg);color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.log{max-height:260px;overflow:auto}
+
+.gwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.gwrap{grid-template-columns:minmax(0,1fr)}}
+.oval{position:relative;background:#2c8a4b;box-shadow:0 0 0 6px light-dark(#ffffff,#0e1530),0 0 0 8px light-dark(#cfd6e6,#26304f),0 20px 40px -18px #0008;border-radius:50%/42%;aspect-ratio:3/4;width:100%;max-width:640px;margin:0 auto;border:4px solid #e9f3ec;padding:11% 6% 9%;min-height:640px;display:grid;grid-template-rows:repeat(7,minmax(0,1fr));overflow:hidden}
+.oval>svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.oval:before{display:none;content:"";position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffffff70}
+.oval:after{display:none;content:"";position:absolute;left:50%;top:50%;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #ffffff70;border-radius:50%}
+.arc{position:absolute;left:22%;right:22%;height:22%;border:2px solid #ffffff55;border-radius:50%}
+.row.end{justify-content:center;gap:9%}
+.row{display:flex;justify-content:space-around;align-items:center;position:relative;z-index:1}
+.lbl{position:absolute;left:0;top:50%;transform:translateY(-50%);font:700 12px Inter;color:#ffffffb0}
+.pc{all:unset;cursor:pointer;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;max-width:24%;text-align:center;color:#fff;text-shadow:0 1px 2px #0008;border-radius:10px;padding:2px}
+.pc:focus-visible{outline:3px solid #fff}
+.pc .nm{font:600 12px/1.15 Inter;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pc .sc{font:700 15px/1 "Barlow Condensed";background:#fff;box-shadow:0 2px 6px #0004;color:#0b0b10;border-radius:6px;padding:2px 6px;text-shadow:none}
+.pc .sc i{font-style:normal;color:#56615b;font-weight:600;font-size:12px}
+.pc.empty .face{background:#ffffff30!important;border:2px dashed #fff}
+.face{all:unset;box-shadow:0 2px 6px #0005;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;font:700 14px Inter;color:#fff;border:3px solid;overflow:hidden;flex:none;cursor:pointer;object-fit:cover;box-sizing:border-box}
+img.face{display:block}
+.side{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.side .who{flex:1}.side button.pc{all:unset;cursor:pointer;flex:1}
+.sheet{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheetIn{background:var(--bg);width:min(560px,100%);max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.opt{display:flex;width:100%;gap:10px;align-items:center;text-align:left;margin-bottom:6px}
+.opt>span:not(.face){flex:1}
+@media(max-width:600px){.oval{aspect-ratio:auto;min-height:720px;padding:20% 2% 16%;border-radius:48%/22%}.pc{width:74px;max-width:25%}.pc .nm{font-size:11px}.face{width:34px;height:34px;font-size:12px;border-width:2px}.lbl{display:none}.row.end{gap:1%}}
+@media(max-width:700px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}.hbar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 48px}.hbar.w4{grid-template-columns:minmax(0,110px) minmax(0,1fr) 56px 64px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Howes It Going HQ</h1>
+    <p id="sub">Loading your league…</p>
+    <p class="sync" id="syncSt" role="status">Saved on this device</p>
+   </div>
+   <div class="clock" id="clock"></div>
+  </div>
+  <nav role="tablist" id="tabs">
+   <button role="tab" data-t="board" aria-selected="true">Draft board</button>
+   <button role="tab" data-t="teams" aria-selected="false">Teams</button>
+   <button role="tab" data-t="ground" aria-selected="false">Team selector</button>
+   <button role="tab" data-t="team" aria-selected="false">My team</button>
+   <button role="tab" data-t="pred" aria-selected="false">Draft predictor</button>
+   <button role="tab" data-t="trade" aria-selected="false">Trade lab</button>
+   <button role="tab" data-t="moves" aria-selected="false">Buy &amp; sell</button>
+   <button role="tab" data-t="setup" aria-selected="false">Settings</button>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+<div class="banner" id="who" hidden><b>Which team is yours?</b><select id="whoSel" aria-label="Your team"></select><span class="m">Recommendations, My team and trades are built around it.</span></div>
+
+<section id="board">
+ <div class="bar" style="justify-content:space-between;align-items:end">
+  <div><h2 style="margin:0">Draft day pool</h2><p class="m" style="margin:4px 0 0" id="poolSub"></p></div>
+  <label class="m" style="display:flex;gap:6px;align-items:center">On the clock <select id="clockSel" aria-label="Team on the clock"></select></label>
+ </div>
+ <h3 style="margin:10px 0 8px">Best picks for you</h3>
+ <p class="m" id="pickNote"></p>
+ <div class="picks" id="picks"></div>
+ <div class="bar">
+  <div class="bar chips" id="posF" style="margin:0">
+   <button class="sm" data-p="ALL" aria-pressed="true">All</button>
+   <button class="sm" data-p="DEF" aria-pressed="false">DEF</button>
+   <button class="sm" data-p="MID" aria-pressed="false">MID</button>
+   <button class="sm" data-p="RUC" aria-pressed="false">RUC</button>
+   <button class="sm" data-p="FWD" aria-pressed="false">FWD</button>
+  </div>
+  <input id="q" type="search" placeholder="Search player or club" aria-label="Search players" style="flex:1 1 160px">
+  <select id="ageF" aria-label="Age filter"><option value="99">Any age</option><option value="21">21 and under</option><option value="24">24 and under</option><option value="28">28 and under</option></select>
+  <label class="m"><input type="checkbox" id="rlF"> Rookie-list eligible</label>
+  <label class="m"><input type="checkbox" id="dfF"> 2026 draftees</label>
+  <label class="m"><input type="checkbox" id="showGone"> Show drafted</label>
+  <button class="sm" id="pass">Pass this pick</button><button class="sm" id="undo">Undo last pick</button>
+ </div>
+ <div class="scroll"><table id="tbl"></table></div>
+ <p class="note" id="tblNote"></p>
+ <h3 style="margin-top:22px">Cross-check: where the rankings disagree</h3>
+ <p class="m">Four sources ranked against each other on the players still available: our numbers (keeper value), the expert board, community rankings and the personal keeper rankings (using its <span id="xMode"></span> list). Ranks below are among available players only.</p>
+ <div class="grid2" id="xcheck" style="margin-top:10px"></div>
+ <h3 style="margin-top:22px">Draft log</h3>
+ <div class="log" id="log"></div>
+</section>
+
+<section id="teams" hidden>
+ <h2>Every team: scouting</h2>
+ <p class="m">Each team's strengths and weaknesses rank its starters at each line against the other 11 teams. Likely draft targets come from the Draft predictor. Trade angle shows what you could swap. Best 22 = projected score of each team's strongest legal lineup (6 DEF, 8 MID, 1 RUC, 6 FWD, 1 UTL) from the players it holds now, including draft picks marked here. Open a team to see its list and what it still needs.</p>
+ <div id="ladder" style="margin:14px 0 22px"></div>
+ <div id="teamList"></div>
+</section>
+
+<section id="ground" hidden>
+ <div class="bar" style="justify-content:space-between;align-items:end">
+  <div><h2 style="margin:0">Team selector</h2><p class="m" style="margin:4px 0 0" id="gSub"></p></div>
+  <div style="text-align:right"><div class="total" id="gTotal"></div><div class="m">projected score, 2027</div></div>
+ </div>
+ <div class="bar"><button class="pri" id="optimise">Optimise my lineup</button><span class="m" id="gMsg" role="status"></span></div>
+ <div class="gwrap">
+  <div class="oval" id="oval"></div>
+  <div><h3>Utility</h3><div id="gUtl"></div><h3 style="margin-top:14px">Emergencies</h3><div id="gEmg"></div><h3 style="margin-top:14px">Bench</h3><div id="gBench"></div>
+  <p class="note">Tap a spot to choose who plays there. Tap a face to add a photo (saved in this browser only). Rookies on the rookie list can't be picked until promoted.</p></div>
+ </div>
+ <input type="file" id="photoIn" accept="image/*" hidden>
+ <div class="sheet" id="sheet" hidden><div class="sheetIn"><div class="bar" style="justify-content:space-between"><h3 id="sheetT"></h3><button class="sm" id="sheetX">Close</button></div><div id="sheetL"></div></div></div>
+</section>
+
+<section id="team" hidden>
+ <div class="bar" style="justify-content:space-between;align-items:end">
+  <div><h2 style="margin:0" id="myName">My team</h2><p class="m" style="margin:4px 0 0" id="teamSub"></p></div>
+  <div style="text-align:right"><div class="total" id="teamTotal"></div><div class="m">projected best 22, per round</div></div>
+ </div>
+ <div class="grid4" id="lines"></div>
+ <p class="note">Tap a player's status button to cycle it: Untouchable (never suggested for sale, and the trade lab warns you), Trade at evens (offered in even swaps on Buy &amp; sell), or unset.</p>
+ <div class="grid2" style="margin-top:24px">
+  <div><h3>Bench and depth</h3><div id="bench"></div></div>
+  <div><h3>Rookie-list targets</h3><p class="m" style="margin:4px 0">Available players with no more than 2 seasons and 25 or fewer games, best keeper value first. Your 1 rookie spot opens at the draft.</p><div id="rl"></div></div>
+ </div>
+</section>
+
+<section id="pred" hidden>
+ <h2>Draft predictor</h2>
+ <p class="m">A full mock of the remaining draft. Each coach takes the best available player on the blended rank, adjusted for the spots in their lineup still open and their list's age (older lists take proven scorers, young lists take youth). Teams with a full list pass. It reruns every time you mark a real pick.</p>
+ <div class="grid2" style="margin:16px 0 26px">
+  <div class="panel"><h3>Your projected haul</h3><div id="myHaul"></div></div>
+  <div class="panel"><h3>What each pick is worth</h3><p class="m" style="margin:4px 0 8px">Keeper value (KV) of the player you'd expect at each pick, smoothed. Use it to price pick trades: a KV 15 pick ≈ a KV 15 player.</p><div id="pickVal"></div></div>
+ </div>
+ <h3>How everyone's draft stacks up</h3>
+ <p class="m" style="margin:4px 0 10px">Bars = total value of each team's usable picks (picks beyond their open spots count as trade bait, shown in brackets). Right column = projected best 22 after the mock draft, and the change.</p>
+ <div id="hauls" style="margin-bottom:26px"></div>
+ <div class="bar" style="justify-content:space-between"><h3>Mock draft</h3><label class="m"><input type="checkbox" id="onlyMine"> Only my picks</label></div>
+ <div class="scroll"><table id="mock"></table></div>
+</section>
+
+<section id="trade" hidden>
+ <h2>Trade lab</h2>
+ <div class="panel" style="margin:10px 0 20px"><div class="bar" style="justify-content:space-between;margin:0"><div><h3>Fair trade ideas</h3><p class="m" style="margin:4px 0 0">Deals that lift your best 22 while the other coach gets similar keeper value back, so they're realistic asks. Untouchables are never offered.</p></div><button class="pri" id="findTrades">Find fair trades</button></div><div id="ideas"></div></div>
+ <p class="m">Pick who goes out and who comes in. It rebuilds both teams' best 22 and keeper value, so you see whether you win this year, long term, and whether the other coach is likely to say yes.</p>
+ <div class="grid2">
+  <div class="panel"><h3>You give</h3>
+   <div class="bar" style="margin-top:8px"><input id="outIn" list="mineList" placeholder="One of your players" style="flex:1" aria-label="Player to trade out"><button class="sm" id="outAdd">Add</button></div>
+   <div id="outChips"></div></div>
+  <div class="panel"><h3>You get</h3>
+   <div class="bar" style="margin-top:8px"><input id="inIn" list="otherList" placeholder="A player from another team" style="flex:1" aria-label="Player to trade in"><button class="sm" id="inAdd">Add</button></div>
+   <div id="inChips"></div></div>
+ </div>
+ <datalist id="mineList"></datalist><datalist id="otherList"></datalist>
+ <div id="tradeOut" style="margin-top:20px"></div>
+</section>
+
+<section id="moves" hidden>
+ <h2>Buy &amp; sell</h2>
+ <p class="m">Tap <b>Trade</b> to send a player straight to the trade lab.</p>
+ <div class="grid4" id="moveLists"></div>
+</section>
+
+<section id="setup" hidden>
+ <h2>Settings</h2>
+ <div class="form">
+  <label>Your team<select id="s_me"></select></label>
+  <label>Strategy<select id="s_mode"><option value="contend">Win now</option><option value="lean">Balanced, leaning to win now</option><option value="balanced">Balanced</option><option value="rebuild">Rebuild (youth first)</option></select></label>
+  <label>Trust in the site's projection <span id="v_site"></span><input id="s_site" type="range" min="0" max="100" step="10"></label>
+  <label>Draft rank: weight on our keeper value <span id="v_wv"></span><input id="s_wv" type="range" min="0" max="100" step="5"></label>
+  <label>Draft rank: weight on expert board <span id="v_we"></span><input id="s_we" type="range" min="0" max="100" step="5"></label>
+  <label>Draft rank: weight on community rank <span id="v_wc"></span><input id="s_wc" type="range" min="0" max="100" step="5"></label>
+  <label>Draft rank: weight on personal keeper rankings <span id="v_wk"></span><input id="s_wk" type="range" min="0" max="100" step="5"></label>
+ </div>
+ <h3 style="margin-top:24px">Update the data</h3>
+ <p class="m">Drop in a fresh CSV each week and everything recalculates: projections, keeper value, lineups, trades. Accepts the league's player export (scores, averages and owners), and the centre bounce and kick-in rounds files. The league file's owners replace trades marked here, and any draft pick the file already shows. Imports sync to your account with everything else.</p>
+ <div class="bar" style="margin:10px 0"><label class="pri" style="cursor:pointer">Choose CSV files<input type="file" id="csvIn" accept=".csv,text/csv" multiple hidden></label><span class="m" id="impMsg" role="status"></span></div>
+ <div id="impView"></div>
+ <h3 style="margin-top:24px">Your gut calls</h3>
+ <p class="m">Your read on players. <b>Goes early</b> and <b>Might go early</b> make other coaches take him much sooner in the Draft predictor. A <b>projection adjustment</b> changes his 2027 projection everywhere (keeper value, draft rank, lineups, trades).</p>
+ <div class="bar" style="flex-wrap:wrap;gap:8px;margin:10px 0">
+  <input id="gutName" list="gutList" placeholder="Player name" aria-label="Player" style="min-width:200px"><datalist id="gutList"></datalist>
+  <select id="gutEarly" aria-label="Draft call"><option value="0">No draft call</option><option value="2">Goes early</option><option value="1">Might go early</option></select>
+  <label class="m"><input type="checkbox" id="gutOut"> Injured, out for 2027 (proj 0)</label>
+  <label class="m">Proj adj <input id="gutAdj" type="number" step="1" value="0" style="width:70px"></label>
+  <input id="gutNote" placeholder="Reason (optional)" aria-label="Reason" style="min-width:180px">
+  <button class="pri" id="gutAdd">Save call</button><span class="m" id="gutMsg" role="status"></span>
+ </div>
+ <div id="gutView"></div>
+ <h3 style="margin-top:24px">Draft order</h3>
+ <p class="m">Loaded from your mock draft board screenshots: 192 picks over 16 rounds, one line per pick, traded picks included. If picks get traded before the draft, edit the team on that line and save.</p>
+ <div class="grid2">
+  <textarea id="order" aria-label="Draft order" placeholder="Turners Team&#10;Zero Dark 30&#10;…"></textarea>
+  <div>
+   <label class="m"><input type="checkbox" id="snake"> Snake order (reverses each round)</label>
+   <p class="m">Team names must match the league's spelling:</p>
+   <p class="m" id="teamNames"></p>
+   <button class="pri" id="saveOrder">Save order</button> <span class="m" id="orderMsg" role="status"></span>
+  </div>
+ </div>
+ <h3 style="margin-top:24px">How the numbers work</h3>
+ <ul class="m">
+  <li><b>Site proj</b>: the league site's 2027 projection.</li>
+  <li><b>Our proj</b>: built from 2026 scores (season average 50%, last 5 30%, last 3 20%, trusted more the more games played), plus an age curve (young players rise, 30+ decline) and a centre-bounce adjustment for midfielders whose CBA share moved late in 2026.</li>
+  <li><b>2027 proj</b>: the two blended at the trust setting above.</li>
+  <li><b>Keeper value (KV)</b>: points above a replacement-level starter at the player's best position, projected over 2027, 2028 and 2029 with the age curve, weighted by your strategy. Replacement level = what the 12th-best ruck, 72nd defender, 96th midfielder and 72nd forward are projected to score.</li>
+  <li><b>Forward premium</b>: forwards are scarce in this league, so forward-eligible players move up the draft rank about 10%, and dual-position players another 7%. Lineups put dual-position players at forward first, then defence, then midfield.</li>
+  <li><b>2026 draftees</b> (no AFL games yet): our projection starts from the site's, then +3 for an Early Impact profile, +1.5 for Senior Experience, +1.5 for Ball Magnet and −3 for an Injury flag, from the Keeper League draftee guide. Open a draftee's profile on the board for his tags, junior averages and summary.</li>
+  <li><b>Kick-ins</b>: defenders whose kick-ins rose late in 2026 get up to +4, falling ones up to −3.</li>
+  <li><b>Draft rank</b>: blends our keeper value rank, the expert board rank, the community rank and the personal keeper rankings at the weights above. The personal list matches your strategy: its contending list for Win now, its rebuilding list for Rebuild, its balanced list for Balanced, and balanced and contending averaged for your lean.</li>
+  <li><b>Injury-hit seasons</b>: a player with few 2026 games now leans on his 2025 (and 2024) average from the personal rankings file, not just the site's projection.</li>
+  <li><b>Age balance</b>: on a win-now or lean setting, a list averaging under 24.8 years gets proven 24–30-year-olds pushed up the picks; a list over 26.8 gets younger players pushed up.</li>
+  <li><b>Tags</b>: <span class="tag gold">Sleeper</span> our value ranks him far above the rankings; <span class="tag hot">Hype</span> the rankings like him far more than the numbers do; <span class="tag ok">CBA ↑</span> centre bounce share up 10+ points late in 2026; <span class="tag">RL</span> rookie-list eligible.</li>
+ </ul>
+ <p class="note" id="dataNote"></p>
+ <div class="bar" style="margin-top:10px"><button id="reset">Clear draft picks and trades</button><span class="m" id="resetMsg" role="status"></span></div>
+</section>
+</main>
+
+<script>
+{
+const KEY='aflk-v1',POS=['DEF','MID','RUC','FWD'],LINES=[...POS,'UTL'],START={DEF:6,MID:8,RUC:1,FWD:6,UTL:1},LIST=32;
+const $=s=>document.querySelector(s);
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=n=>Math.round(n*10)/10;
+const sgn=n=>(n>0?'+':'')+r1(n);
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const DEF=()=>({gut:{},promo:{},sel:{},flag:{},me:'',mode:'lean',site:50,wv:35,we:25,wc:15,wk:25,draft:[],own:{},order:[],snake:true,out:[],inn:[],hist:[],t:0});
+S=Object.assign(DEF(),S||{});
+if(S.wk==null){S.wk=25;S.wv=35;S.we=25;S.wc=15}
+if(!S.v2){S.v2=1;S.mode='lean';if(!S.me)S.me='Howes it going'}
+// ---------- sync: local first, then the person's private store so every device sees the same thing
+const SYNC={ref:null,ready:false,busy:false,touched:false,last:'',rt:0,tm:0,uid:null,imp:{}};
+['click','input','change'].forEach(ev=>document.addEventListener(ev,()=>{SYNC.touched=true},true));
+const body=()=>{const {t,...o}=S;return JSON.stringify(o)};
+SYNC.last=body();
+function setSync(k,msg){const el=$('#syncSt');if(!el)return;el.className='sync '+k;el.textContent=msg}
+const save=()=>{
+ if(S.hist.length>30)S.hist=S.hist.slice(-30);
+ const b=body();if(b===SYNC.last)return;SYNC.last=b;
+ if(SYNC.touched){S.t=Date.now();SYNC.touched=false}
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(SYNC.ready&&S.t>SYNC.rt){clearTimeout(SYNC.tm);setSync('saving','Saving…');SYNC.tm=setTimeout(flush,1200)}
+};
+async function flush(){
+ if(!SYNC.ref||!SYNC.ready||!(S.t>SYNC.rt))return;
+ if(SYNC.busy){clearTimeout(SYNC.tm);SYNC.tm=setTimeout(flush,800);return}
+ SYNC.busy=true;const t=S.t;
+ try{await SYNC.ref.set({t,s:JSON.stringify(S)});SYNC.rt=Math.max(SYNC.rt,t);setSync('ok','Synced to your account')}
+ catch(e){setSync('err',e&&e.code==='quota_exceeded'?'Account storage full: saved on this device only':'Couldn’t sync: saved on this device, will retry on your next change')}
+ SYNC.busy=false;
+ if(S.t>SYNC.rt&&SYNC.ready&&!$('#syncSt').classList.contains('err'))flush();
+}
+function seed3(){if(S.gutSet3)return false;S.gutSet3=1;const p=P.find(x=>x.name==='Callum Mills');if(p)S.gut={...S.gut,[p.id]:{...(S.gut[p.id]||{}),out:1,note:'Injured, out for 2027'}};return true}
+function seed2(){if(S.gutSet2)return false;S.gutSet2=1;const p=P.find(x=>x.name==='Luke Pedlar');if(p&&!S.gut[p.id])S.gut={...S.gut,[p.id]:{adj:16,note:'Port forward role: +13 to +20'}};return true}
+function adopt(o,t){
+ S=Object.assign(DEF(),o);S.t=t;SYNC.last=body();SYNC.touched=P.length?(seed2()|seed3())>0:false;
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(P.length){$('#whoSel')&&($('#whoSel').value=S.me);render();setup()}
+}
+async function startSync(){
+ if(!window.claude||!claude.use){setSync('','Saved on this device only');return}
+ const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]).catch(()=>[null,null]);
+ const uid=user?await user.id().catch(()=>null):null;
+ if(!db||!uid){setSync('','Saved on this device only (sign in to sync)');return}
+ SYNC.uid=uid;const base='data/users/'+uid+'/';
+ SYNC.ref=db.doc(base+'state');
+ const slow=setTimeout(()=>setSync('err','Can’t reach your account yet: saved on this device'),10000);
+ SYNC.ref.onSnapshot(snap=>{
+  if(snap.metadata.hasPendingWrites)return;
+  const d=snap.exists?snap.data():null,rt=d?+d.t||0:0;
+  if(!snap.metadata.fromCache){clearTimeout(slow);SYNC.ready=true}
+  if(d&&rt>(S.t||0)){SYNC.rt=Math.max(SYNC.rt,rt);try{adopt(JSON.parse(d.s),rt)}catch(e){}setSync('ok','Synced to your account')}
+  else{SYNC.rt=Math.max(SYNC.rt,rt);if(SYNC.ready){if((S.t||0)>rt)flush();else setSync('ok','Synced to your account')}}
+ },e=>{clearTimeout(slow);setSync('err','Sync stopped: saved on this device. Reload to reconnect.')});
+ IMPK.forEach(k=>{
+  const ref=SYNC.imp[k]=db.doc(base+'imp_'+k);
+  ref.onSnapshot(snap=>{
+   if(snap.metadata.hasPendingWrites)return;
+   const d=snap.exists?snap.data():null,rt=d?+d.t||0:0,loc=IMP[k]?.t||0;
+   if(snap.metadata.fromCache&&!d)return;
+   if(d&&rt>loc){try{IMP[k]=d.gone?{t:rt,gone:1}:{t:rt,name:d.name,rows:JSON.parse(d.rows)};saveImpLocal(k);if(BASE)rebuild()}catch(e){}}
+   else if(!d&&!snap.metadata.fromCache&&IMP[k]&&IMP[k].t>0&&!IMP[k].gone)pushImp(k);
+   else if(d&&rt<loc)pushImp(k);
+  },()=>{});
+ });
+}
+// ---------- imported CSVs (league export, centre bounces, kick-ins)
+const IMPK=['league','cba','ki'],IMP={};
+IMPK.forEach(k=>{try{const v=JSON.parse(localStorage.getItem('aflk-imp-'+k));if(v)IMP[k]=v}catch(e){}});
+function saveImpLocal(k){try{IMP[k]?localStorage.setItem('aflk-imp-'+k,JSON.stringify(IMP[k])):localStorage.removeItem('aflk-imp-'+k)}catch(e){}}
+async function pushImp(k){const ref=SYNC.imp[k];if(!ref)return;const v=IMP[k];
+ try{await ref.set(v&&!v.gone?{t:v.t,name:v.name,stat:v.stat,rows:JSON.stringify(v.rows)}:{t:v?v.t:Date.now(),gone:1,rows:'[]'});impView()}
+ catch(e){$('#impMsg')&&($('#impMsg').textContent=e&&e.code==='invalid_argument'?'Saved on this device, but that file is too big to sync.':'Saved on this device; couldn’t sync it yet.')}}
+const CLUB={BRI:'BL',BRL:'BL',GCS:'GC',NTH:'NM',PTA:'PA',WBD:'WB',ADL:'ADE',CRL:'CAR',ESS:'ESS',FRE:'FRE',GEE:'GEE',GWS:'GWS',HAW:'HAW',MEL:'MEL',RIC:'RIC',STK:'STK',SYD:'SYD',WCE:'WCE',COL:'COL',ADE:'ADE',CAR:'CAR',GC:'GC',NM:'NM',PA:'PA',WB:'WB',BL:'BL',TAS:'TAS'};
+const cl=c=>CLUB[(c||'').toUpperCase()]||(c||'').toUpperCase();
+const normN=n=>String(n).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.']/g,'').replace(/[^a-z]+/g,' ').trim();
+const shortK=n=>{const w=normN(n).split(' ');return w.length>1?w[0][0]+' '+w.slice(1).join(' '):w[0]};
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))rows.push(row);row=[]}else f+=c}
+ row.push(f);if(row.some(x=>x!==''))rows.push(row);return rows}
+const num=v=>{v=String(v??'').trim();if(!v||v==='—'||v==='-')return null;const n=+v;return isFinite(n)?n:null};
+function readCSV(text){
+ const rows=parseCSV(text);if(rows.length<2)throw new Error('That file looks empty.');
+ const H=rows[0].map(x=>x.trim()),ix=n=>H.findIndex(x=>x.toLowerCase()===n.toLowerCase());
+ if(ix('owner')>=0&&ix('projAvg')>=0){const g=(r,n)=>r[ix(n)];
+  return{k:'league',rows:rows.slice(1).filter(r=>g(r,'name')).map(r=>{const o={n:g(r,'name').trim(),c:cl(g(r,'team')),p:g(r,'position').trim(),o:/free agent/i.test(g(r,'owner'))?'':g(r,'owner').trim()};
+   [['a','age'],['cg','careerGames'],['s','seasons'],['pj','projAvg'],['av','avgPts'],['l5','L5'],['l3','L3'],['l1','L1'],['g','games'],['tog','TOG%']].forEach(([k,n])=>{if(ix(n)>=0){const v=num(g(r,n));if(v!=null)o[k]=v}});return o})}}
+ const pl=ix('Player'),cb=ix('Club');if(pl<0||cb<0)throw new Error('I don’t recognise this file. Use the league player export, the centre bounce rounds file or the kick-in rounds file.');
+ const rc=H.map((x,i)=>i).filter(i=>i>cb&&!/avg|average/i.test(H[i]));
+ const k=ix('Season Avg')>=0?'cba':ix('Average')>=0?'ki':null;if(!k)throw new Error('I don’t recognise this file.');
+ // keep regular-season rounds only (drop finals columns)
+ const reg=rc.filter(i=>!/final|^wc$|^fw|^sf$|^pf$|^gf$/i.test(H[i]));
+ return{k,rows:rows.slice(1).filter(r=>r[pl]).map(r=>[r[pl].trim(),cl(r[cb]),reg.map(i=>num(r[i]))])}}
+let BASE=null;
+function matcher(list){const byN={},byS={};list.forEach(x=>{(byN[normN(x.n)]=byN[normN(x.n)]||[]).push(x);(byS[shortK(x.n)]=byS[shortK(x.n)]||[]).push(x)});
+ return(n,c)=>{let h=byN[normN(n)];if(!h){const s=byS[shortK(n)];if(s&&s.length===1)h=s}if(!h)return null;return h.length===1?h[0]:(h.find(x=>x.c===c)||null)}}
+function buildPlayers(){
+ const list=BASE.map(x=>({...x,id:x.n+'|'+x.c})),stat={};
+ if(IMP.league&&!IMP.league.gone){const m=matcher(list);let hit=0,add=0;
+  IMP.league.rows.forEach(r=>{const x=m(r.n,r.c);if(x){const old=x.c;Object.assign(x,r);if(r.c!==old&&!x.old)x.old=old;hit++}else{list.push({...r,id:r.n+'|'+r.c});add++}});stat.league=`${hit} updated, ${add} new`}
+ ['cba','ki'].forEach(k=>{if(!IMP[k]||IMP[k].gone)return;const m=matcher(list);let hit=0;
+  IMP[k].rows.forEach(([n,c,v])=>{const x=m(n,c);if(!x)return;const vals=v.filter(y=>y!=null);if(!vals.length)return;hit++;
+   const av=a=>Math.round(a.reduce((s,y)=>s+y,0)/a.length*10)/10;
+   if(k==='cba'){x.cba=av(vals);x.cba6=av(vals.slice(-6));x.cbaE=av(vals.slice(0,6));x.cbaR=v.map(y=>y==null?null:Math.round(y))}
+   else{x.ki=av(vals);x.ki6=av(vals.slice(-6))}
+   if(c&&c!==x.c&&!x.old)x.old=c});stat[k]=`${hit} matched`});
+ SYNC.stat=stat;return list;
+}
+function rebuild(){
+ P=buildPlayers().map(x=>({...x,name:x.n,pos:String(x.p).split('/')}));
+ byId={};P.forEach(p=>byId[p.id]=p);
+ TEAMS=[...new Set(P.map(p=>owner(p)).filter(Boolean))].sort();
+ if(S.me&&!TEAMS.includes(S.me))S.me='';
+ render();setup();
+}
+const IMPNAME={league:'League player export',cba:'Centre bounce rounds',ki:'Kick-in rounds'};
+function impView(){const el=$('#impView');if(!el)return;
+ el.innerHTML=IMPK.map(k=>{const v=IMP[k];const on=v&&!v.gone;return `<div class="imp"><span><b>${IMPNAME[k]}</b><br><span class="m">${on?`${h(v.name||'file')} · ${new Date(v.t).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} · ${h((SYNC.stat||{})[k]||'')}`:'Using the original data from 17 Dec 2026'}</span></span>${on?`<button class="sm" data-impx="${k}">Go back to original</button>`:''}</div>`}).join('')}
+async function importFiles(files){const msg=[];
+ for(const f of files){try{const {k,rows}=readCSV(await f.text());IMP[k]={t:Date.now(),name:f.name,rows};
+   if(k==='league'){const m=matcher(BASE.map(x=>({...x,id:x.n+'|'+x.c})));rows.forEach(r=>{const x=m(r.n,r.c);if(x&&x.id in S.own&&(r.o||!S.draft.some(d=>d.id===x.id)))delete S.own[x.id]})}
+   saveImpLocal(k);pushImp(k);msg.push(`${f.name}: ${IMPNAME[k]}, ${rows.length} rows`)}
+  catch(e){msg.push(`${f.name}: ${e.message}`)}}
+ SYNC.touched=true;rebuild();$('#impMsg').textContent=msg.join(' · ');}
+let ui={pos:'ALL',q:'',sort:'dr',dir:1,clock:''};
+let P=[],TEAMS=[],byId={};
+
+const grow=a=>a<=19?7:a<=20?6:a<=21?5:a<=22?4:a<=23?3:a<=24?1.5:a<=27?0:a<=29?-1:a<=30?-2.5:a<=31?-3.5:a<=32?-5:-7;
+const owner=p=>p.id in S.own?S.own[p.id]:p.o;
+
+function model(){
+ const ws=S.site/100,disc={contend:[1,.4,.2],lean:[1,.55,.35],balanced:[1,.7,.5],rebuild:[.6,.9,.9]}[S.mode];
+ P.forEach(p=>{
+  let my;
+  if(p.c==='TAS')my=0;
+  else{
+   const g=p.g||0,f=.5*(p.av??p.pj)+.3*(p.l5??p.av??p.pj)+.2*(p.l3??p.av??p.pj),w=Math.min(g,14)/14;
+   const prior=p.a25!=null?(p.a24!=null?.75*p.a25+.25*p.a24:p.a25):null,fb=prior!=null&&p.cg>=10?.6*p.pj+.4*prior:p.pj;
+   my=w*f+(1-w)*fb+grow(p.a)*.6;
+   if(!p.old&&p.cba6!=null&&p.pos.includes('MID'))my+=Math.max(-4,Math.min(5,(p.cba6-p.cba)*.12));
+   if(!p.old&&p.ki6!=null&&p.pos.includes('DEF'))my+=Math.max(-3,Math.min(4,(p.ki6-p.ki)*1.5));
+   if(p.dt&&!(p.g>0)){const t=p.dt;my+=(t.includes('Early Impact')?3:0)+(t.includes('Senior Experience')?1.5:0)+(t.includes('Ball Magnet')?1.5:0)-(t.includes('Injury')?3:0)}
+   my=Math.max(0,my);
+  }
+  const gA=S.gut[p.id]?.adj||0,out=!!S.gut[p.id]?.out;p.my=r1(Math.max(0,my+gA));p.proj=p.c==='TAS'?0:r1(Math.max(0,ws*p.pj+(1-ws)*my+gA));p.early=S.gut[p.id]?.early||0;
+  // injured for 2027: projects 0 this year; the keeper value still counts 2028-29 at his normal level
+  const base=out?r1(Math.max(0,(1-ws)*my+ws*Math.max(p.pj,my)+gA)):p.proj;
+  p.y=[out?0:p.proj,base+grow(p.a+1),base+grow(p.a+1)+grow(p.a+2)];if(out){p.proj=0;p.my=0;p.out=1}else p.out=0;
+  p.rl=(p.s??9)<=2&&(p.cg??99)<=25;
+  p.cbaUp=p.cba6!=null&&p.cba6-p.cba>=10&&p.cba6>=35;
+  p.kiUp=p.ki6!=null&&p.ki6-p.ki>=1.5&&p.ki6>=3;
+ });
+ const repl={};
+ POS.forEach(x=>{const l=P.filter(p=>p.pos.includes(x)).map(p=>p.proj).sort((a,b)=>b-a);repl[x]=l[Math.min(12*START[x],l.length)-1]});
+ P.forEach(p=>{const v=p.y.map(y=>Math.max(-15,Math.max(...p.pos.map(x=>y-repl[x]))));p.kv=r1(v.reduce((s,x,i)=>s+x*disc[i],0))});
+ const byKv=[...P].sort((a,b)=>b.kv-a.kv);byKv.forEach((p,i)=>p.rv=i+1);
+ P.forEach(p=>{
+  p.kr=p.kb==null?null:S.mode==='contend'?p.kc:S.mode==='rebuild'?p.kx:S.mode==='lean'?Math.round((p.kb+p.kc)/2):p.kb;
+  const re=p.er??450,rc=p.cr??800,rk=p.kr,wk=rk==null?0:(S.wk||0);
+  // players the personal list doesn't rank (draftees, its unranked tail) keep their score from the other three sources
+  p.score=Math.exp((S.wv*Math.log(p.rv)+S.we*Math.log(re)+S.wc*Math.log(rc)+(wk?wk*Math.log(rk):0))/((S.wv+S.we+S.wc+wk)||1));
+  if(p.pos.includes('FWD'))p.score*=.9;
+  if(p.pos.length>1)p.score*=.93;
+  const cons=rk==null?Math.sqrt(re*rc):Math.cbrt(re*rc*rk);
+  p.sleeper=p.rv<220&&cons/p.rv>1.8;p.hype=cons<160&&p.rv/cons>1.8;
+ });
+ [...P].sort((a,b)=>a.score-b.score).forEach((p,i)=>p.dr=i+1);
+}
+
+const PREF=['FWD','DEF','RUC','MID'];
+const EPS={FWD:-.003,DEF:-.002,RUC:-.001,MID:0,UTL:.004};
+const active=p=>!p.rk||S.promo[p.id];
+function solve(list){
+ const T=LINES,n=list.length,N=n+T.length+2,src=n+T.length,snk=src+1,G=Array.from({length:N},()=>[]);
+ const add=(u,v,c,w)=>{G[u].push({v,c,w,r:G[v].length});G[v].push({v:u,c:0,w:-w,r:G[u].length-1})};
+ list.forEach((p,i)=>{add(src,i,1,-p.proj);T.forEach((x,j)=>{if(x==='UTL'||p.pos.includes(x))add(i,n+j,1,EPS[x])})});
+ T.forEach((x,j)=>add(n+j,snk,START[x],0));
+ for(let it=0;it<40;it++){
+  const d=Array(N).fill(Infinity),pv=Array(N).fill(null);d[src]=0;
+  for(let k=0;k<N;k++){let ch=false;for(let u=0;u<N;u++){if(d[u]===Infinity)continue;G[u].forEach((e,ei)=>{if(e.c>0&&d[u]+e.w<d[e.v]-1e-9){d[e.v]=d[u]+e.w;pv[e.v]=[u,ei];ch=true}})}if(!ch)break}
+  if(d[snk]>=-1e-9)break;
+  let v=snk;while(v!==src){const[u,ei]=pv[v],e=G[u][ei];e.c--;G[v][e.r].c++;v=u}
+ }
+ const on={DEF:[],MID:[],RUC:[],FWD:[],UTL:[]},bench=[];
+ list.forEach((p,i)=>{const e=G[i].find(e=>e.v>=n&&e.v<n+T.length&&e.c===0);if(e)on[T[e.v-n]].push(p);else bench.push(p)});
+ LINES.forEach(x=>on[x].sort((a,b)=>b.proj-a.proj));bench.sort((a,b)=>b.proj-a.proj);
+ return on;
+}
+function lineup(list){
+ const on=solve(list.filter(active)),ids=new Set(LINES.flatMap(x=>on[x]).map(p=>p.id));
+ const bench=list.filter(p=>active(p)&&!ids.has(p.id)).sort((a,b)=>b.proj-a.proj),open={};
+ LINES.forEach(x=>open[x]=START[x]-on[x].length);
+ return{on,bench,open,total:r1(LINES.reduce((s,x)=>s+on[x].reduce((t,p)=>t+p.proj,0),0))};
+}
+const roster=t=>P.filter(p=>owner(p)===t);
+const prim=t=>roster(t).filter(active);
+const rookie=t=>roster(t).find(p=>!active(p));
+const spots=t=>Math.max(0,LIST-prim(t).length)+(rookie(t)?0:1);
+let COACH={};const tn=t=>COACH[t]?`${t} (${COACH[t]})`:t;
+const picksLeft=t=>S.order.slice(S.draft.length).filter(x=>x===t).length;
+const myPicks=()=>S.order.map((t,i)=>[t,i]).filter(([t,i])=>t===S.me&&i>=S.draft.length).map(([t,i])=>i+1);
+const avail=()=>P.filter(p=>!owner(p));
+const flagTag=p=>S.flag[p.id]==='keep'?'<span class="tag hot">Untouchable</span>':S.flag[p.id]==='sell'?'<span class="tag gold">Trade at evens</span>':'';
+const prof=p=>p.dp?`<details><summary class="m" style="cursor:pointer">2026 draft pick #${p.dp}: profile</summary><div class="m" style="max-width:60ch;white-space:normal;padding:4px 0">${p.dt.map(x=>`<span class="tag">${h(x)}</span>`).join('')}<br>${p.dc.map(c=>`${h(c[0])}: ${c[2]} avg (${c[1]} games)`).join(' · ')}<br>${h(p.ds)}</div></details>`:'';
+const tags=p=>(p.out?'<span class="tag hot">Injured: out for 2027</span>':'')+(p.early===2?'<span class="tag hot">Goes early (your call)</span>':p.early===1?'<span class="tag hot">Might go early</span>':'')+(S.gut[p.id]?.adj?`<span class="tag" title="${h(S.gut[p.id].note||'')}">Your adj ${sgn(S.gut[p.id].adj)}${S.gut[p.id].note?': '+h(S.gut[p.id].note):''}</span>`:'')+(p.rk?'<span class="tag">On a rookie list</span>':'')+flagTag(p)+(p.dp?`<span class="tag gold">Draftee #${p.dp}</span>`:'')+(p.sleeper?'<span class="tag gold">Sleeper</span>':'')+(p.hype?'<span class="tag hot">Hype</span>':'')+(p.cbaUp?`<span class="tag ok">CBA ↑ ${Math.round(p.cba)}→${Math.round(p.cba6)}%</span>`:'')+(p.kiUp?`<span class="tag ok">Kick-ins ↑ ${p.ki}→${p.ki6}</span>`:p.ki>=3?`<span class="tag">Kick-ins ${p.ki}</span>`:'')+(p.old?`<span class="tag gold">New club: ${h(p.old)} → ${h(p.c)}</span>`:'')+(p.rl?'<span class="tag">RL</span>':'')+(p.c==='TAS'?'<span class="tag hot">Tasmania: no games till 2028</span>':'');
+const who=p=>`${h(p.c)} · ${h(p.p)} · ${p.a}yo`;
+
+function clockTeam(){
+ const n=S.draft.length,o=S.order;
+ if(!o.length)return ui.clock||S.me||TEAMS[0];
+ const T=new Set(o).size===o.length&&o.length<=TEAMS.length;
+ if(T){const r=Math.floor(n/o.length),i=n%o.length;return o[S.snake&&r%2?o.length-1-i:i]}
+ return o[n]||ui.clock||S.me;
+}
+function nextMine(){
+ const o=S.order,n=S.draft.length;if(!o.length||!S.me)return null;
+ const T=new Set(o).size===o.length;
+ for(let k=n;k<n+400;k++){let t;if(T){const r=Math.floor(k/o.length),i=k%o.length;t=o[S.snake&&r%2?o.length-1-i:i]}else t=o[k];if(!t)return null;if(t===S.me)return k-n}
+ return null;
+}
+
+function head(){
+ const me=S.me,lu=me?lineup(roster(me)):null,ct=clockTeam(),away=nextMine();
+ const cells=[['Pick',S.draft.length+1],['On the clock',ct===me?'You':ct.length>14?ct.slice(0,13)+'…':ct]];
+ if(away!=null)cells.push(['Your pick in',away||'Now']);
+ if(lu)cells.push(['Your best 22',Math.round(lu.total)]);
+ $('#clock').innerHTML=cells.map(c=>`<div><b>${h(c[1])}</b><span>${h(c[0])}</span></div>`).join('');
+ $('#sub').textContent=`${TEAMS.length}-team keeper league · ${avail().length} players available · ${me?'You: '+me:'Choose your team below'}`;
+ $('#who').hidden=!!me;
+ const opts=TEAMS.map(t=>`<option ${t===me?'selected':''}>${h(t)}</option>`).join('');
+ $('#whoSel').innerHTML='<option value="">Choose…</option>'+opts;$('#s_me').innerHTML='<option value="">Choose…</option>'+opts;
+ $('#clockSel').innerHTML=TEAMS.map(t=>`<option value="${h(t)}" ${t===ct?'selected':''}>${h(tn(t))}${t===me?' (you)':''}</option>`).join('');
+ $('#clockSel').disabled=!!S.order.length&&new Set(S.order).size===S.order.length;
+}
+
+function picks(){
+ const me=S.me,ct=clockTeam(),team=me||ct,lu=lineup(roster(team)),open=lu.open,away=nextMine();
+ const need=p=>p.pos.some(x=>open[x]>0)?.8:open.UTL>0?1:1.2;
+ const r0=roster(team),avgAge=r0.reduce((s,p)=>s+p.a,0)/(r0.length||1),win=S.mode==='contend'||S.mode==='lean';
+ const ageFit=p=>avgAge<24.8&&win?(p.a>=24&&p.a<=30&&p.proj>=78?.85:p.a<=21?1.1:1):avgAge>26.8?(p.a<=24?.85:p.a>=30?1.15:1):1;
+ const pool=avail().filter(p=>p.c!=='TAS'||S.mode==='rebuild');
+ const list=pool.map(p=>({p,s:p.score*need(p)*ageFit(p)})).sort((a,b)=>a.s-b.s).slice(0,4);
+ $('#pickNote').textContent=(spots(ct)===0?`${tn(ct)} has a full list (32 + rookie), so this pick is spare: press Pass or record a trade. `:'')+`Ranked for ${team===me?'your team':team} by the blended draft rank, with a nudge toward open lineup spots. List average age ${avgAge.toFixed(1)}`+(avgAge<24.8&&win?': young list, so proven 24–30-year-olds who score now get a boost.':avgAge>26.8?': older list, so younger players get a boost.':'.')+(away?` You pick in ${away}; the further away, the more likely the top names go.`:'');
+ const gone=p=>{if(!away)return '';const ahead=pool.filter(x=>x.score<p.score).length;return ahead<away?'<span class="tag hot">Likely gone before your pick</span>':'<span class="tag ok">Should reach you</span>'};
+ $('#picks').innerHTML=list.map(({p},i)=>`<div class="pick ${i?'':'best'}">
+  <div class="m">${i?'Option '+(i+1):'Top pick'} · ${who(p)}</div><h3>${h(p.name)}</h3>
+  <div><span class="big">${p.proj}</span> <span class="m">2027 proj · KV ${p.kv}</span></div>
+  <div class="m">Expert #${p.er??'–'} · Community #${p.cr??'–'}${p.cba!=null?` · CBA ${Math.round(p.cba6)}%`:''}</div>
+  ${p.dp?`<div class="m">${h(p.dt.slice(0,4).join(' · '))}</div>`:''}
+  <div>${p.pos.some(x=>open[x]>0)?`<span class="tag ok">Fills a ${h(p.pos.find(x=>open[x]>0))} spot</span>`:''}${tags(p)}${gone(p)}</div>
+  <button data-draft="${h(p.id)}">Draft for ${h(ct===me?'you':ct)}</button></div>`).join('');
+}
+
+function spark(r){if(!r||Math.max(...r.map(v=>v||0))<5)return '';return '<span class="spark" aria-hidden="true">'+r.slice(-12).map(v=>`<i style="height:${v==null?1:Math.max(1,v/100*18)}px;${v==null?'opacity:.3':''}"></i>`).join('')+'</span>'}
+
+function board(){
+ const q=ui.q.toLowerCase(),age=+$('#ageF').value,rl=$('#rlF').checked,df=$('#dfF').checked,show=$('#showGone').checked;
+ let rows=P.filter(p=>(show?(!p.o||S.draft.some(d=>d.id===p.id)):!owner(p))&&(ui.pos==='ALL'||p.pos.includes(ui.pos))&&p.a<=age&&(!rl||p.rl)&&(!df||p.dp)&&(!q||(p.name+' '+p.c).toLowerCase().includes(q)));
+ const key={dr:p=>p.dr,proj:p=>-p.proj,pj:p=>-p.pj,my:p=>-p.my,kv:p=>-p.kv,er:p=>p.er??999,cr:p=>p.cr??999,kr:p=>p.kr??999,cba:p=>-(p.cba6??-1),ki:p=>-(p.ki6??-1),av:p=>-(p.av??0),a:p=>p.a}[ui.sort];
+ const ar={};avail().sort((a,b)=>a.score-b.score).forEach((p,i)=>ar[p.id]=i+1);
+ rows.sort((a,b)=>(key(a)-key(b))*ui.dir);
+ const th=(k,l,c='')=>`<th class="${c}"><button data-sort="${k}">${l}${ui.sort===k?(ui.dir>0?' ▲':' ▼'):''}</button></th>`;
+ $('#tbl').innerHTML=`<thead><tr>${th('dr','Rank')}<th>Player</th>${th('proj','2027')}${th('pj','Site','hide-s')}${th('my','Ours','hide-s')}${th('kv','KV')}${th('er','Expert')}${th('cr','Comm.','hide-s')}${th('kr','Pers.','hide-s')}${th('cba','CBA%','hide-s')}${th('ki','KI','hide-s')}${th('av','2026 avg','hide-s')}<th></th></tr></thead><tbody>`+
+ rows.slice(0,150).map(p=>{const o=owner(p);return `<tr class="${o?'gone':''}"><td>${ar[p.id]??'–'}</td><td><b>${h(p.name)}</b> <span class="m">${who(p)}</span><br>${tags(p)}${prof(p)}</td><td><b>${p.proj}</b></td><td class="hide-s">${p.pj}</td><td class="hide-s ${p.my-p.pj>=3?'up':p.my-p.pj<=-3?'dn':''}">${p.my}</td><td class="${p.kv>=0?'up':'dn'}">${p.kv}</td><td>${p.er??'–'}</td><td class="hide-s">${p.cr??'–'}</td><td class="hide-s">${p.kr??'–'}</td><td class="hide-s">${p.cba6!=null?Math.round(p.cba6)+' '+spark(p.cbaR):'–'}</td><td class="hide-s">${p.ki6??'–'}</td><td class="hide-s">${p.av??'–'} <span class="m">(${p.g??0})</span></td><td>${o?`<span class="m">${h(o)}</span>`:`<button class="sm" data-draft="${h(p.id)}">Draft</button>`}</td></tr>`}).join('')+'</tbody>';
+ $('#tblNote').textContent=`${rows.length>150?`Showing 150 of ${rows.length}; filter or search to narrow. `:''}Rank = draft rank among players still available. 2027 = blended projection. KV = keeper value over 3 seasons. CBA% = centre bounce attendance over his last 6 games of 2026, with the season trend. KI = kick-ins per game over his last 6.`;
+ $('#poolSub').textContent=`${avail().length} free agents. Every team keeps up to ${LIST} players plus 1 rookie-list spot, so ${TEAMS.reduce((s,t)=>s+spots(t),0)} list spots are left to fill across ${S.order.length} picks.`;
+ $('#log').innerHTML=S.draft.length?S.draft.map((d,i)=>{const p=byId[d.id];if(!d.id)return `<div class="slot"><span>#${i+1} <span class="m">Passed</span></span><span>${h(d.team)}</span></div>`;return p?`<div class="slot"><span>#${i+1} <b>${h(p.name)}</b> <span class="m">${who(p)}</span></span><span>${h(tn(d.team))}</span></div>`:''}).reverse().join(''):'<p class="m">No picks yet. Press Draft on a player to give him to the team on the clock.</p>';
+}
+
+function teams(){
+ const {out,st}=simulate(),pv=pickValue(),n0=S.draft.length;
+ const data=TEAMS.map(t=>{const r=roster(t),lu=lineup(r);return{t,r,lu,kv:r.reduce((s,p)=>s+Math.max(0,p.kv),0),age:r.reduce((s,p)=>s+p.a,0)/(r.length||1)}}).sort((a,b)=>b.lu.total-a.lu.total);
+ const max=data[0].lu.total,min=Math.min(...data.map(d=>d.lu.total))*0.9;
+ $('#ladder').innerHTML=data.map(d=>`<div class="hbar ${d.t===S.me?'me':''}"><span>${h(tn(d.t))}</span><i style="width:${((d.lu.total-min)/(max-min)*100).toFixed(1)}%"></i><b>${Math.round(d.lu.total)}</b></div>`).join('');
+ // line strength = avg proj of starters at that line, empty slot counted as replacement-ish 55
+ const ls=(d,x)=>{const on=d.lu.on[x].map(p=>p.proj);while(on.length<START[x])on.push(55);return on.reduce((a,b)=>a+b,0)/on.length};
+ const rk={};POS.forEach(x=>{const o=[...data].sort((a,b)=>ls(b,x)-ls(a,x));o.forEach((d,i)=>{(rk[d.t]=rk[d.t]||{})[x]=i+1})});
+ const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+ const meD=data.find(d=>d.t===S.me);
+ const capRank={},cap=TEAMS.map(t=>({t,v:S.order.map((x,k)=>[x,k]).filter(([x,k])=>x===t&&k>=n0).slice(0,spots(t)).reduce((s,[,k])=>s+(pv.v[k-n0]||0),0)})).sort((a,b)=>b.v-a.v);cap.forEach((c,i)=>capRank[c.t]=i+1);
+ const myGive=meD?meD.r.filter(p=>active(p)&&S.flag[p.id]!=='keep'):[];
+ $('#teamList').innerHTML=data.map((d,i)=>{
+  const R=rk[d.t],srt=[...POS].sort((a,b)=>R[a]-R[b]),strong=POS.filter(x=>R[x]<=3),weak=POS.filter(x=>R[x]>=9);if(!strong.length)strong.push(srt[0]);if(!weak.length)weak.push(srt[3]);
+  const holes=LINES.filter(x=>d.lu.open[x]>0).map(x=>`${d.lu.open[x]} ${x}`);
+  const style=st[d.t]?.style,stance=d.t===S.me?'Your list':style==='win'?'Older list, likely chasing a flag: expect proven scorers':style==='build'?'Young list, likely building: expect teenagers and draftees':'Mixed list: best available with a lean to need';
+  const stars=[...d.r].filter(active).sort((a,b)=>b.proj-a.proj).slice(0,3);
+  const young=[...d.r].filter(p=>p.a<=22).sort((a,b)=>b.kv-a.kv).slice(0,2);
+  const mine=out.filter(o=>o.t===d.t&&o.p).slice(0,4);
+  const pl=picksLeft(d.t),sp=spots(d.t);
+  // trade angle with me
+  let angle='';
+  if(d.t!==S.me&&meD){
+   const myWeak=POS.filter(x=>rk[S.me][x]>=7);
+   const theyHave=d.r.filter(p=>active(p)&&S.flag[p.id]!=='keep'&&p.pos.some(x=>myWeak.includes(x))&&!d.lu.on[p.pos.find(x=>myWeak.includes(x))]?.slice(0,2).includes(p)).sort((a,b)=>b.proj-a.proj).slice(0,2);
+   const iCanOffer=myGive.filter(p=>p.pos.some(x=>weak.includes(x)||d.lu.open[x]>0)).sort((a,b)=>(S.flag[b.id]==='sell')-(S.flag[a.id]==='sell')||b.proj-a.proj).slice(0,3);
+   const parts=[];
+   if(iCanOffer.length)parts.push(`They need ${weak.concat(LINES.filter(x=>d.lu.open[x]>0&&!weak.includes(x))).join('/')||'depth'}: you could offer ${iCanOffer.map(p=>`${h(p.name)} (${h(p.p)}, ${p.proj})`).join(', ')}.`);
+   if(theyHave.length)parts.push(`They have ${theyHave.map(p=>`${h(p.name)} (${h(p.p)}, ${p.proj}, KV ${p.kv})`).join(', ')} at your weaker lines.`);
+   if(pl>sp)parts.push(`They hold ${pl-sp} more pick${pl-sp>1?'s':''} than spots, so they may sell picks.`);
+   if(pl<sp)parts.push(`They're ${sp-pl} pick${sp-pl>1?'s':''} short of filling their list, so a spare pick of yours has value to them.`);
+   angle=parts.length?`<p class="m"><b>Trade angle:</b> ${parts.join(' ')}</p>`:'';
+  }
+  return `<details class="team" ${d.t===S.me?'open':''}><summary><h3>${i+1}. ${h(tn(d.t))}${d.t===S.me?' (you)':''}</h3><span class="m">${d.r.length} players · ${pl} picks left${pl>sp?` (${pl-sp} spare)`:pl<sp?` (${sp-pl} short)`:''} · ${sp} spots · best 22 <b>${Math.round(d.lu.total)}</b> · KV ${Math.round(d.kv)} · avg age ${d.age.toFixed(1)}</span></summary>
+  <div class="scout">
+   <div><b>Strengths</b><p>${strong.map(x=>`${x} (${ord(R[x])})`).join(', ')}. Stars: ${stars.map(p=>`${h(p.name)} ${p.proj}`).join(', ')}.${young.length?` Best young assets: ${young.map(p=>`${h(p.name)} (${p.a})`).join(', ')}.`:''}</p></div>
+   <div><b>Weaknesses</b><p>${weak.map(x=>`${x} (${ord(R[x])})`).join(', ')}.${holes.length?' Empty spots: '+holes.join(', ')+'.':''} ${d.age>=27?'Ageing list, value will drop over 2 to 3 years.':d.age<=24?'Young list, light on proven scorers now.':''}</p></div>
+   <div><b>Draft</b><p>${stance}. Capital ranks ${ord(capRank[d.t])} of ${TEAMS.length}. Likely targets: ${mine.length?mine.map(o=>`<b>${h(o.p.name)}</b> <span class="m">#${o.k+1}, ${h(o.p.p)}</span>`).join(', '):'no picks left to use'}.</p></div>
+  </div>
+  <p class="m">Line ranks (of ${TEAMS.length}): ${POS.map(x=>`${x} ${ord(R[x])}`).join(' · ')}. Rookie list: ${rookie(d.t)?`<b>${h(rookie(d.t).name)}</b> (${h(rookie(d.t).p)}, ${rookie(d.t).a})`:'empty, so they can draft one'}.</p>
+  ${angle}
+  <div class="grid4">${LINES.map(x=>`<div class="line"><b>${x}</b> <span class="m">${Math.round(d.lu.on[x].reduce((a,p)=>a+p.proj,0))} pts</span>${d.lu.on[x].map(p=>`<div class="slot"><span>${h(p.name)} <span class="m">${p.a}</span></span><span>${p.proj}</span></div>`).join('')}${Array(d.lu.open[x]).fill('<div class="slot empty"><span>Empty</span><span>–</span></div>').join('')}</div>`).join('')}
+  <div class="line"><b>Bench</b>${d.lu.bench.map(p=>`<div class="slot"><span>${h(p.name)} <span class="m">${h(p.p)} · ${p.a}</span></span><span>${p.proj}</span></div>`).join('')||'<p class="m">None yet</p>'}</div></div></details>`}).join('');
+}
+
+const flagBtn=p=>`<button class="sm" style="min-height:28px;padding:1px 8px;font-size:12px" data-flag="${h(p.id)}" title="Change: none, untouchable, trade at evens">${S.flag[p.id]==='keep'?'Untouchable':S.flag[p.id]==='sell'?'Trade at evens':'Set status'}</button>`;
+function team(){
+ const me=S.me;
+ if(!me){$('#myName').textContent='My team';$('#teamSub').textContent='Choose your team at the top of the page.';$('#lines').innerHTML='';$('#bench').innerHTML='';$('#rl').innerHTML='';$('#teamTotal').textContent='';return}
+ const r=roster(me),lu=lineup(r);
+ $('#myName').textContent=me;$('#teamTotal').textContent=Math.round(lu.total);
+ const pl=picksLeft(me);const rk=rookie(me),sp=spots(me);$('#teamSub').innerHTML=`${r.length-(rk?1:0)} of ${LIST} list spots used · rookie list: ${rk?h(rk.name):'empty'} · ${pl} picks left: ${myPicks().slice(0,12).map(n=>'#'+n).join(', ')}${pl>12?'…':''}`+(pl>sp?` <span class="tag hot">${pl} picks for ${sp} spots: ${pl-sp} spare to trade</span>`:pl<sp?` <span class="tag hot">${sp-pl} spots you can’t fill by draft</span>`:'')+` · average age ${(r.reduce((s,p)=>s+p.a,0)/(r.length||1)).toFixed(1)}`;
+ const weakest=LINES.flatMap(x=>lu.on[x]).sort((a,b)=>a.proj-b.proj)[0];
+ $('#lines').innerHTML=LINES.map(x=>`<div class="line"><h3>${x} <span class="m" style="font:500 14px Inter">${Math.round(lu.on[x].reduce((s,p)=>s+p.proj,0))} pts</span></h3>`+
+  lu.on[x].map(p=>`<div class="slot"><span>${h(p.name)} <span class="m">${p.a}</span>${p===weakest?' <span class="tag hot">Weakest starter</span>':''} ${flagBtn(p)}</span><b>${p.proj}</b></div>`).join('')+
+  Array(lu.open[x]).fill(`<div class="slot empty"><span>Empty: draft target</span><span>–</span></div>`).join('')+'</div>').join('');
+ $('#bench').innerHTML=(rookie(me)?`<div class="slot"><span>${h(rookie(me).name)} <span class="m">${h(rookie(me).p)} · ${rookie(me).a}</span> <span class="tag">Rookie list</span> <button class="sm" data-promo="${h(rookie(me).id)}">Promote</button></span><b>${rookie(me).proj}</b></div><p class="note">A rookie-list player can't play until promoted, so he's left out of your best 22 for now.</p>`:'')+lu.bench.map(p=>`<div class="slot"><span>${h(p.name)} <span class="m">${h(p.p)} · ${p.a}</span> ${flagBtn(p)}</span><b>${p.proj}</b></div>`).join('')||'<p class="m">No bench yet. You need 10 more behind your 22 for emergencies and bench.</p>';
+ $('#rl').innerHTML=avail().filter(p=>p.rl).sort((a,b)=>b.kv-a.kv).slice(0,8).map(p=>`<div class="slot"><span><b>${h(p.name)}</b> <span class="m">${who(p)} · ${p.cg} games</span></span><span>KV ${p.kv}</span></div>`).join('');
+}
+
+function trade(){
+ const me=S.me;
+ if(!me){$('#tradeOut').innerHTML='<p class="m">Choose your team first.</p>';return}
+ S.out=S.out.filter(id=>byId[id]&&owner(byId[id])===me);S.inn=S.inn.filter(id=>byId[id]&&owner(byId[id])!==me);
+ $('#mineList').innerHTML=roster(me).map(p=>`<option value="${h(p.name)}">`).join('');
+ $('#otherList').innerHTML=P.filter(p=>owner(p)!==me&&(owner(p)||p.proj>50)).map(p=>`<option value="${h(p.name)}">${h(owner(p)||'Free agent')}</option>`).join('');
+ const chip=(id,k)=>{const p=byId[id];return `<span class="chip">${h(p.name)} <span class="m">${p.proj} · ${h(owner(p)||'FA')}</span><button aria-label="Remove ${h(p.name)}" data-rm="${k}" data-id="${h(id)}">×</button></span>`};
+ $('#outChips').innerHTML=S.out.map(id=>chip(id,'out')).join('')||'<p class="m">Nobody yet.</p>';
+ $('#inChips').innerHTML=S.inn.map(id=>chip(id,'inn')).join('')||'<p class="m">Nobody yet.</p>';
+ if(!S.out.length&&!S.inn.length){$('#tradeOut').innerHTML='<p class="m">Add players on either side. Tip: Buy &amp; sell has a Trade button on every suggestion.</p>';return}
+ const ins=S.inn.map(id=>byId[id]),outs=S.out.map(id=>byId[id]);
+ const mine=roster(me),b=lineup(mine).total,a=lineup(mine.filter(p=>!S.out.includes(p.id)).concat(ins)).total;
+ const kvIn=ins.reduce((s,p)=>s+p.kv,0),kvOut=outs.reduce((s,p)=>s+p.kv,0),d=a-b,dk=kvIn-kvOut;
+ const others=[...new Set(ins.map(owner).filter(Boolean))];
+ const their=others.map(t=>{const r=roster(t),bb=lineup(r).total,aa=lineup(r.filter(p=>!S.inn.includes(p.id)).concat(outs)).total;return{t,d:aa-bb}});
+ const theirKv=-dk;
+ const v=d>=3&&dk>=-5?'Win now and later: do it':d>=3?'Wins this year, costs you long term':dk>=8&&d>-3?'Long-term win':d>-1&&dk>-3?'Line ball':'You lose this one';
+ const pct=Math.min(50,Math.abs(d)/25*50);
+ const acc=their.length?their.map(x=>`${x.t}: best 22 ${sgn(x.d)}, keeper value ${sgn(theirKv)}. ${x.d>0||theirKv>0?'They gain something, so it is a fair pitch.':'They lose on both counts, so expect a no.'}`):[];
+ $('#tradeOut').innerHTML=`<div class="panel"><div class="verdict ${d+dk/4>=1?'up':d+dk/4<=-1?'dn':''}">${v}</div>
+  <div class="diverge" role="img" aria-label="Best 22 change ${sgn(d)}"><i style="${d>=0?`left:50%;width:${pct}%;background:var(--up)`:`right:50%;width:${pct}%;background:var(--red)`}"></i></div>
+  ${outs.filter(p=>S.flag[p.id]==='keep').length?`<p class="tag hot" style="font-size:14px">You marked ${h(outs.filter(p=>S.flag[p.id]==='keep').map(p=>p.name).join(', '))} untouchable. Only do this for a big overpay.</p>`:''}
+  <ul><li>Your best 22: ${sgn(d)} points a round in 2027.</li><li>Your keeper value: ${sgn(dk)} (3-season view, ${S.mode==='rebuild'?'rebuild':S.mode==='contend'?'win-now':'balanced'} weighting).</li>
+  <li>Ages: in ${ins.map(p=>p.a).join(', ')||'–'} · out ${outs.map(p=>p.a).join(', ')||'–'}.</li>${acc.map(x=>`<li>${h(x)}</li>`).join('')}</ul>
+  <div class="bar"><button class="pri" id="doTrade">Record this trade</button><button id="clrTrade">Clear</button></div>
+  <p class="note">Recording it swaps the players between the two teams on this page. Undo last pick on the draft board reverses it.</p></div>`;
+}
+
+function moves(){
+ const me=S.me;if(!me){$('#moveLists').innerHTML='<p class="m">Choose your team first.</p>';return}
+ const all=roster(me),mine=all.filter(p=>S.flag[p.id]!=='keep'),others=P.filter(p=>owner(p)&&owner(p)!==me);
+ const open=lineup(all).open,fills=p=>p.pos.some(x=>open[x]>0);
+ const item=(p,fig,why,side)=>`<div class="li"><div><b>${h(p.name)}</b> <span class="m">${who(p)}${owner(p)&&owner(p)!==me?' · '+h(owner(p)):''}</span><div class="m">${h(why)}</div></div><b>${fig}</b><button class="sm" data-tr="${side}" data-id="${h(p.id)}">Trade</button></div>`;
+ const lists=[
+  ['Even swaps for your trade bait','For each player you marked Trade at evens: players on other teams with similar keeper value who score more in 2027, forward-eligible or filling an open spot first.',
+   all.filter(p=>S.flag[p.id]==='sell').flatMap(s=>others.filter(o=>S.flag[o.id]!=='keep'&&Math.abs(o.kv-s.kv)<=Math.max(6,Math.abs(s.kv)*.25)&&o.proj>s.proj).sort((a,b)=>((b.pos.includes('FWD')?15:fills(b)?5:0)+b.proj)-((a.pos.includes('FWD')?15:fills(a)?5:0)+a.proj)).slice(0,2).map(o=>item(o,sgn(o.proj-s.proj),`Swap for ${s.name} (KV ${s.kv} vs ${o.kv}), ${o.p}`,'in')))],
+  ['Rising roles','Other teams’ players whose centre bounce share jumped late in 2026. Points usually follow.',others.filter(p=>p.cbaUp).sort((a,b)=>(b.cba6-b.cba)-(a.cba6-a.cba)).slice(0,8).map(p=>item(p,`${Math.round(p.cba6)}%`,`CBA ${Math.round(p.cba)}% for the season, ${Math.round(p.cba6)}% in his last 6`,'in'))],
+  ['Young keepers to buy','Under 25 on other teams, best keeper value first.',others.filter(p=>p.a<=24).sort((a,b)=>b.kv-a.kv).slice(0,8).map(p=>item(p,'KV '+p.kv,`2027 proj ${p.proj}, age ${p.a}`,'in'))],
+  ['Sell before they decline','Your players 29 and over: their value only drops from here. Contenders will pay for them.',mine.filter(p=>p.a>=29).sort((a,b)=>b.proj-a.proj).map(p=>item(p,p.proj,`Age ${p.a}; projected ${r1(p.y[2])} by 2029`,'out'))],
+  ['Sell high','Your players the site projects well above what our numbers say. Their trade value is high right now.',mine.filter(p=>p.pj-p.my>=3).sort((a,b)=>(b.pj-b.my)-(a.pj-a.my)).map(p=>item(p,sgn(p.pj-p.my),`Site ${p.pj} vs ours ${p.my}`,'out'))],
+  ['Weakest keepers','Lowest keeper value on your list: first to go if you need a spot.',[...mine].sort((a,b)=>a.kv-b.kv).slice(0,6).map(p=>item(p,'KV '+p.kv,`2027 proj ${p.proj}, age ${p.a}`,'out'))]
+ ];
+ $('#moveLists').innerHTML=lists.map(([t,s,l])=>`<div class="line"><h3>${t}</h3><p class="m" style="margin:4px 0 6px">${s}</p>${l.join('')||'<p class="m">Nothing stands out right now.</p>'}</div>`).join('');
+}
+
+function gutView(){
+ const ids=Object.keys(S.gut).filter(id=>byId[id]);
+ $('#gutView').innerHTML=ids.length?ids.map(id=>{const p=byId[id],g=S.gut[id];return `<div class="slot"><span><b>${h(p.name)}</b> <span class="m">${who(p)} · proj now ${p.proj}</span> ${g.early===2?'<span class="tag hot">Goes early</span>':g.early===1?'<span class="tag hot">Might go early</span>':''}${g.out?'<span class="tag hot">Injured: out for 2027</span>':''}${g.adj?`<span class="tag">Proj ${sgn(g.adj)}</span>`:''}${g.note?` <span class="m">${h(g.note)}</span>`:''}</span><button class="sm" data-gutrm="${h(id)}">Remove</button></div>`}).join(''):'<p class="m">No calls yet.</p>';
+ if(!$('#gutList').children.length)$('#gutList').innerHTML=P.map(p=>`<option value="${h(p.name)}">${h(p.c)} ${h(p.p)}</option>`).join('');
+}
+function xcheck(){
+ const A=avail().filter(p=>p.c!=='TAS'),src={ours:p=>p.rv,exp:p=>p.er,com:p=>p.cr,per:p=>p.kr},R={};
+ Object.entries(src).forEach(([k,f])=>{const l=A.filter(p=>f(p)!=null).sort((a,b)=>f(a)-f(b));R[k]={};l.forEach((p,i)=>R[k][p.id]=i+1)});
+ const rk=(k,p)=>R[k][p.id]??null,others=p=>['exp','com','per'].map(k=>rk(k,p)).filter(x=>x!=null);
+ const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor((b.length-1)/2)]:null};
+ const row=(p,extra)=>`<div class="slot"><span><b>${h(p.name)}</b> <span class="m">${who(p)} · ${p.proj}</span><br><span class="m">Ours ${rk('ours',p)??'–'} · Expert ${rk('exp',p)??'–'} · Comm ${rk('com',p)??'–'} · Personal ${rk('per',p)??'–'}</span></span><span class="m">${extra}</span></div>`;
+ const D=A.map(p=>{const o=others(p),m=med(o),u=rk('ours',p);return{p,m,u,n:o.length,lo:Math.min(...o),hi:Math.max(...o)}}).filter(x=>x.n>=2&&x.u);
+ const theyLove=D.filter(x=>x.m<=120&&x.u>x.m*1.8).sort((a,b)=>b.u/b.m-a.u/a.m).slice(0,10);
+ const weLove=D.filter(x=>x.u<=120&&x.m>x.u*1.8).sort((a,b)=>b.m/b.u-a.m/a.u).slice(0,10);
+ const consensus=D.filter(x=>x.hi<=60&&x.u<=60).sort((a,b)=>(a.m+a.u)-(b.m+b.u)).slice(0,12);
+ const split=D.filter(x=>x.lo<=60&&x.hi>=x.lo*3&&x.hi-x.lo>=40).sort((a,b)=>b.hi/b.lo-a.hi/a.lo).slice(0,10);
+ const posd=A.filter(p=>p.kpos&&p.kpos!==p.p).sort((a,b)=>a.dr-b.dr).slice(0,12);
+ const box=(t,d,l,f)=>`<div class="panel"><h3>${t}</h3><p class="m" style="margin:4px 0 6px">${d}</p>${l.length?l.map(f).join(''):'<p class="m">None right now.</p>'}</div>`;
+ $('#xMode').textContent={contend:'contending',lean:'balanced and contending averaged',balanced:'balanced',rebuild:'rebuilding'}[S.mode];
+ $('#xcheck').innerHTML=
+  box('Safe picks: everyone agrees','Top 60 on all four lists. Low risk at your pick.',consensus,x=>row(x.p,'#'+x.p.dr))+
+  box('Rankings rate him, our numbers don’t','The lists see something the 2026 scores don’t (role change, injury year, youth). Check the news before you take him.',theyLove,x=>row(x.p,`${(x.u/x.m).toFixed(1)}× lower`))+
+  box('Our numbers rate him, rankings don’t','Value picks, often older or role-driven. Good targets if you’re contending.',weLove,x=>row(x.p,`${(x.m/x.u).toFixed(1)}× higher`))+
+  box('Experts split','One list has him high, another low. Highest risk, highest reward.',split,x=>row(x.p,`${x.lo}–${x.hi}`))+
+  box('Position differs between sources','The league site and the personal rankings list a different position. The app uses the league site’s, which is what counts in your league.',posd,p=>`<div class="slot"><span><b>${h(p.name)}</b> <span class="m">${h(p.c)}</span></span><span class="m">Site ${h(p.p)} · Rankings ${h(p.kpos)}</span></div>`);
+}
+function setup(){gutView();impView();
+ ['mode','site','wv','we','wc','wk'].forEach(k=>$('#s_'+k).value=S[k]);
+ ['site','wv','we','wc','wk'].forEach(k=>$('#v_'+k).textContent=S[k]+'%');
+ $('#order').value=S.order.join('\n');$('#snake').checked=S.snake;
+ $('#teamNames').textContent=TEAMS.join(' · ');
+}
+
+const CC={ADE:['#002b5c','#e21937'],BL:['#7c003e','#0055a3'],CAR:['#031a29','#cfd8e3'],COL:['#111','#fff'],ESS:['#111','#cc2031'],FRE:['#2a0d54','#fff'],GEE:['#001f3d','#fff'],GC:['#c8312c','#f6bd00'],GWS:['#e0531c','#4a4f55'],HAW:['#4d2004','#fbbf15'],MEL:['#0f1131','#cc2031'],NM:['#013b9f','#fff'],PA:['#007d99','#111'],RIC:['#111','#fed102'],STK:['#d40c04','#111'],SYD:['#d4141b','#fff'],WCE:['#0a2ad0','#ffd200'],WB:['#014896','#e21937'],TAS:['#00573f','#fff']};
+const photo=id=>{try{return localStorage.getItem('aflk-ph-'+id)}catch(e){return null}};
+const face=p=>{const ph=photo(p.id),c=CC[p.c]||['#444','#fff'];return ph?`<img class="face" data-face="${h(p.id)}" src="${ph}" alt="${h(p.name)}" style="border-color:${c[1]}">`:`<span class="face" role="button" tabindex="0" data-face="${h(p.id)}" aria-label="Add a photo of ${h(p.name)}" style="background:${c[0]};border-color:${c[1]}">${h(p.name.split(' ').map(w=>w[0]).join('').slice(0,2))}</span>`};
+const shortN=p=>p.name.split(' ')[0][0]+'. '+p.name.split(' ').slice(1).join(' ');
+const PITCH=`<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="mow" width="300" height="44" patternUnits="userSpaceOnUse"><rect width="300" height="22" fill="#2f9150"/><rect y="22" width="300" height="22" fill="#2a8549"/></pattern><radialGradient id="vig" cx="50%" cy="50%" r="60%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".28"/></radialGradient></defs>
+<rect width="300" height="400" fill="url(#mow)"/><rect width="300" height="400" fill="url(#vig)"/>
+<g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" vector-effect="non-scaling-stroke">
+<ellipse cx="150" cy="200" rx="147" ry="197"/>
+<ellipse cx="150" cy="6" rx="96" ry="112"/><ellipse cx="150" cy="394" rx="96" ry="112"/>
+<rect x="114" y="164" width="72" height="72"/><circle cx="150" cy="200" r="13"/><circle cx="150" cy="200" r="3.5"/>
+<line x1="150" y1="193" x2="150" y2="207"/>
+<rect x="138" y="4" width="24" height="16"/><rect x="138" y="380" width="24" height="16"/>
+<path d="M60 120 Q70 200 60 280 M240 120 Q230 200 240 280" stroke-dasharray="4 5" stroke-opacity=".45"/></g>
+<g stroke="#fff" stroke-width="2.4" vector-effect="non-scaling-stroke"><line x1="129" y1="3" x2="129" y2="-6"/><line x1="138" y1="4" x2="138" y2="-10"/><line x1="162" y1="4" x2="162" y2="-10"/><line x1="171" y1="3" x2="171" y2="-6"/></g>
+<text x="150" y="35" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="11" fill="#fff" fill-opacity=".35">FORWARD 50</text><text x="150" y="372" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="11" fill="#fff" fill-opacity=".35">DEFENSIVE 50</text></svg>`;
+const SLOTS=[...['DEF','MID','RUC','FWD','UTL'].flatMap(x=>Array.from({length:START[x]},(_,i)=>x+i)),'E-DEF','E-MID','E-RUC','E-FWD'];
+const slotPos=k=>k.startsWith('E-')?k.slice(2):k.replace(/\d+$/,'');
+const canPlay=(p,k)=>{const x=slotPos(k);return x==='UTL'||p.pos.includes(x)};
+function bestSel(){
+ const me=S.me,list=roster(me).filter(active),lu=lineup(list),sel={};
+ LINES.forEach(x=>lu.on[x].forEach((p,i)=>sel[x+i]=p.id));
+ const used=new Set(Object.values(sel));
+ ['RUC','FWD','DEF','MID'].forEach(x=>{const p=list.filter(p=>!used.has(p.id)&&p.pos.includes(x)).sort((a,b)=>b.proj-a.proj)[0];if(p){sel['E-'+x]=p.id;used.add(p.id)}});
+ return{sel,total:lu.total};
+}
+function cleanSel(){
+ const mine=new Set(roster(S.me).filter(active).map(p=>p.id));
+ Object.keys(S.sel).forEach(k=>{const p=byId[S.sel[k]];if(!p||!mine.has(p.id)||!canPlay(p,k)||!SLOTS.includes(k))delete S.sel[k]});
+ if(!Object.keys(S.sel).length&&S.me)S.sel=bestSel().sel;
+}
+function ground(){
+ if(!S.me){$('#oval').innerHTML='';$('#gSub').textContent='Choose your team first.';return}
+ cleanSel();
+ const sel=S.sel,on=k=>byId[sel[k]];
+ const total=SLOTS.filter(k=>!k.startsWith('E-')).reduce((s,k)=>s+(on(k)?.proj||0),0),best=bestSel().total;
+ $('#gTotal').textContent=Math.round(total);
+ $('#gSub').textContent=`${tn(S.me)} · best possible ${Math.round(best)} · ${SLOTS.filter(k=>!k.startsWith('E-')&&!on(k)).length} empty spots`;
+ $('#gMsg').textContent=total<best-0.5?`Your lineup is ${Math.round(best-total)} points below the best possible. Press Optimise.`:'This is your best possible lineup.';
+ const chip=k=>{const p=on(k),x=slotPos(k);return p?`<button class="pc" data-slot="${k}" aria-label="${x}: ${h(p.name)}, ${p.proj}">${face(p)}<span class="nm">${h(shortN(p))}</span><span class="sc">${p.proj} <i>${p.av??'–'}</i></span></button>`:`<button class="pc empty" data-slot="${k}" aria-label="Empty ${x} spot"><span class="face"></span><span class="nm">Empty ${x}</span><span class="sc">–</span></button>`};
+ const row=(ks,l,e)=>`<div class="row${e?' end':''}"><span class="lbl">${l}</span>${ks.map(chip).join('')}</div>`;
+ $('#oval').innerHTML=PITCH+
+  row(['FWD0','FWD1','FWD2'],'FF',1)+row(['FWD3','FWD4','FWD5'],'HF')+row(['MID0','MID1','MID2','MID3'],'C')+row(['RUC0'],'R')+row(['MID4','MID5','MID6','MID7'],'C')+row(['DEF0','DEF1','DEF2'],'HB')+row(['DEF3','DEF4','DEF5'],'FB',1);
+ const side=k=>{const p=on(k),x=slotPos(k);return `<div class="side">${p?face(p):'<span class="face" style="background:var(--card);border-color:var(--line)"></span>'}<button class="pc" style="color:var(--ink);text-shadow:none;align-items:flex-start;max-width:none;width:auto" data-slot="${k}"><b>${p?h(p.name):'Empty: tap to pick'}</b><span class="m" style="display:block">${x}${p?' · '+h(p.p):''}</span></button><b>${p?p.proj:'–'}</b></div>`};
+ $('#gUtl').innerHTML=side('UTL0');
+ $('#gEmg').innerHTML=['E-DEF','E-MID','E-RUC','E-FWD'].map(side).join('');
+ const used=new Set(Object.values(sel));
+ $('#gBench').innerHTML=roster(S.me).filter(p=>!used.has(p.id)).sort((a,b)=>b.proj-a.proj).map(p=>`<div class="side">${face(p)}<div class="who"><b>${h(p.name)}</b> <span class="m">${h(p.p)} · ${p.a}${!active(p)?' · rookie list':''}</span></div><b>${p.proj}</b></div>`).join('')||'<p class="m">Nobody on the bench yet.</p>';
+}
+function openSheet(k){
+ const x=slotPos(k),cur=S.sel[k],where=id=>Object.keys(S.sel).find(q=>S.sel[q]===id);
+ const opts=roster(S.me).filter(p=>active(p)&&canPlay(p,k)).sort((a,b)=>b.proj-a.proj);
+ $('#sheetT').textContent=(k.startsWith('E-')?'Emergency ':'')+x+': choose a player';
+ $('#sheetL').innerHTML=opts.map(p=>{const w=where(p.id);return `<button class="opt" data-pickslot="${k}" data-id="${h(p.id)}">${face(p)}<span><b>${h(p.name)}</b><br><span class="m">${h(p.p)}${w?` · now at ${w.startsWith('E-')?'emergency '+slotPos(w):slotPos(w)}`:' · on the bench'}</span></span><b>${p.proj}</b></button>`}).join('')+(cur?`<button class="opt" data-pickslot="${k}" data-id=""><span>Leave this spot empty</span></button>`:'');
+ $('#sheet').hidden=false;
+}
+let SIM=null;
+function simulate(){if(SIM)return SIM;SIM=simulate0();return SIM}
+function simulate0(){
+ const n0=S.draft.length,taken=new Set(),pool=avail().filter(p=>p.c!=='TAS').sort((a,b)=>a.score-b.score);
+ const st={};TEAMS.forEach(t=>{const r=roster(t),lu=lineup(r),age=r.reduce((s,p)=>s+p.a,0)/(r.length||1);
+  st[t]={open:{...lu.open},left:spots(t),age,style:t===S.me?((S.mode==='contend'||S.mode==='lean')&&age<24.8?'win':S.mode==='rebuild'?'build':'bal'):age>=26?'win':age<24.5?'build':'bal',got:[]}});
+ const out=[];
+ for(let k=n0;k<S.order.length;k++){
+  const t=S.order[k],T=st[t];if(!T)continue;
+  if(T.left<=0){out.push({k,t});continue}
+  let best=null,bs=Infinity,seen=0;
+  for(const p of pool){if(taken.has(p.id))continue;if(++seen>45)break;
+   let f=p.pos.some(x=>T.open[x]>0)?.8:T.open.UTL>0?1:1.2;
+   if(p.early)f*=p.early===2?.4:.68;
+   if(T.style==='win'&&p.a>=24&&p.a<=30&&p.proj>=78)f*=.85;if(T.style==='build'&&p.a<=21)f*=.85;
+   const sc=p.score*f;if(sc<bs){bs=sc;best=p}}
+  if(!best){out.push({k,t});continue}
+  taken.add(best.id);T.left--;T.got.push(best);
+  const x=PREF.find(x=>best.pos.includes(x)&&T.open[x]>0)||(T.open.UTL>0?'UTL':null);if(x)T.open[x]--;
+  out.push({k,t,p:best});
+ }
+ return{out,st};
+}
+function pickValue(){
+ const fa=avail().filter(p=>p.c!=='TAS').sort((a,b)=>a.score-b.score),kv=fa.map(p=>Math.max(0,p.kv)),pj=fa.map(p=>p.proj);
+ const v=[],w=[];let prev=Infinity;
+ for(let n=0;n<Math.max(S.order.length,1);n++){const a=Math.max(0,n-4),b=Math.min(kv.length,n+5);let s=0,q=0;for(let i=a;i<b;i++){s+=kv[i];q+=pj[i]}
+  const x=Math.min(prev,b>a?s/(b-a):0);prev=x;v.push(r1(x));w.push(b>a?r1(q/(b-a)):0)}
+ return{v,w};
+}
+function pred(){
+ const {out,st}=simulate(),pv=pickValue(),n0=S.draft.length,val=k=>pv.v[k-n0]??0,proj=k=>pv.w[k-n0]??0;
+ const only=$('#onlyMine').checked;
+ $('#mock').innerHTML='<thead><tr><th>Pick</th><th>Team</th><th>Predicted player</th><th>2027</th><th class="hide-s">KV</th><th class="hide-s">Pick worth</th></tr></thead><tbody>'+out.filter(o=>!only||o.t===S.me).map(o=>`<tr class="${o.t===S.me?'mine':''}"><td>#${o.k+1}<span class="m"> R${Math.floor(o.k/12)+1}</span></td><td style="text-align:left">${h(tn(o.t))}</td><td style="text-align:left">${o.p?`<b>${h(o.p.name)}</b> <span class="m">${who(o.p)}</span>`:'<span class="m">Pass: list full</span>'}</td><td>${o.p?o.p.proj:'–'}</td><td class="hide-s">${o.p?o.p.kv:'–'}</td><td class="hide-s">${val(o.k)}</td></tr>`).join('')+'</tbody>';
+ // my haul
+ const me=st[S.me];
+ if(me){const r0=lineup(roster(S.me)).total,after=lineup(roster(S.me).concat(me.got)).total;
+  $('#myHaul').innerHTML=`<p style="margin:6px 0 10px"><span class="total" style="font-size:40px">${Math.round(after)}</span> <span class="m">projected best 22 after the draft (${sgn(after-r0)} on today)</span></p>`+
+  out.filter(o=>o.t===S.me).map(o=>`<div class="slot"><span>#${o.k+1} ${o.p?`<b>${h(o.p.name)}</b> <span class="m">${h(o.p.p)} · ${o.p.a}yo · ${o.p.proj}</span>`:'<span class="m">Spare pick: trade it</span>'}</span><span class="m">worth ${val(o.k)}</span></div>`).join('')}
+ // pick value chart: rounds
+ const R=Math.ceil(S.order.length/12),rows=[];for(let i=0;i<R;i++){const ks=[...Array(12)].map((_,j)=>i*12+j).filter(k=>k>=n0&&k<S.order.length);if(!ks.length)continue;rows.push({i,hi:val(ks[0]),lo:val(ks[ks.length-1]),pj:proj(ks[0])})}
+ const mx=Math.max(1,...rows.map(x=>x.hi));
+ $('#pickVal').innerHTML=rows.map(x=>`<div class="hbar"><span>Round ${x.i+1} <span class="m">~${Math.round(x.pj)} avg</span></span><i style="width:${(x.hi/mx*100).toFixed(1)}%"></i><b>${Math.round(x.hi)}${x.lo!==x.hi?'–'+Math.round(x.lo):''}</b></div>`).join('');
+ // hauls
+ const H=TEAMS.map(t=>{const ks=S.order.map((x,k)=>[x,k]).filter(([x,k])=>x===t&&k>=n0).map(([,k])=>k),sp=spots(t),use=ks.slice(0,sp),spare=ks.slice(sp);
+  const b0=lineup(roster(t)).total,b1=lineup(roster(t).concat(st[t]?.got||[])).total;
+  return{t,u:use.reduce((s,k)=>s+val(k),0),x:spare.reduce((s,k)=>s+val(k),0),b0,b1}}).sort((a,b)=>b.u-a.u);
+ const hm=Math.max(1,...H.map(x=>x.u));
+ $('#hauls').innerHTML=H.map((x,i)=>`<div class="hbar w4 ${x.t===S.me?'me':''}"><span>${i+1}. ${h(tn(x.t))}</span><i style="width:${(x.u/hm*100).toFixed(1)}%"></i><b>${Math.round(x.u)}${x.x?` <span class="m">(+${Math.round(x.x)})</span>`:''}</b><span class="m" style="text-align:right">${Math.round(x.b1)} <span class="${x.b1-x.b0>=0?'up':'dn'}">${sgn(Math.round(x.b1-x.b0))}</span></span></div>`).join('');
+}
+function ideas(){
+ const me=S.me,{out,st}=simulate(),R=t=>roster(t).concat(st[t]?.got||[]),mine=R(me),base=lineup(mine).total;
+ const pk={};out.forEach(o=>{if(o.p)pk[o.p.id]=o.k});
+ const give=mine.filter(p=>active(p)&&S.flag[p.id]!=='keep'),starters=lineup(mine);
+ const minAt=x=>starters.on[x].length<START[x]?0:Math.min(...starters.on[x].map(p=>p.proj));
+ const targets=P.filter(p=>owner(p)&&owner(p)!==me&&active(p)&&p.pos.some(x=>p.proj>minAt(x)+2)).sort((a,b)=>b.proj-a.proj).slice(0,120);
+ const res=[],lab=p=>p.id in pk?`pick #${pk[p.id]+1} <span class="m">(likely ${h(p.name)})</span>`:h(p.name);
+ const evalDeal=(outs,ins)=>{const after=lineup(mine.filter(p=>!outs.includes(p)).concat(ins)).total,g=after-base;if(g<1.5)return;
+  const t=owner(ins[0]),their=R(t),tb=lineup(their).total,ta=lineup(their.filter(p=>!ins.includes(p)).concat(outs)).total;
+  const kOut=outs.reduce((s,p)=>s+p.kv,0),kIn=ins.reduce((s,p)=>s+p.kv,0);
+  if(kOut<kIn*.9-2||kOut>kIn*1.5+6)return;
+  if(ta-tb<-12&&kOut<kIn+4)return;
+  res.push({outs,ins,t,g,dk:kIn-kOut,their:ta-tb,score:g+(kIn-kOut)*.3+Math.min(0,ta-tb)*.15})};
+ const near=(a,b)=>Math.abs(a-b)<=Math.max(8,Math.abs(b)*.35);
+ targets.forEach(o=>give.forEach(p=>{if(near(o.kv,p.kv))evalDeal([p],[o])}));
+ const bait=give.filter(p=>S.flag[p.id]==='sell'||p.id in pk).concat(give.filter(p=>!S.flag[p.id]&&!(p.id in pk)).sort((a,b)=>a.kv-b.kv).slice(0,4)).slice(0,16);
+ for(let i=0;i<bait.length;i++)for(let j=i+1;j<bait.length;j++){const k=bait[i].kv+bait[j].kv;targets.filter(o=>Math.abs(o.kv-k)<=Math.max(8,k*.3)).slice(0,25).forEach(o=>evalDeal([bait[i],bait[j]],[o]))}
+ res.sort((a,b)=>b.score-a.score);
+ const seen=new Set(),top=res.filter(d=>{const key=d.ins[0].id;if(seen.has(key))return false;seen.add(key);return true}).slice(0,10);
+ $('#ideas').innerHTML=`<p class="m" style="margin:10px 0 4px">Judged on everyone's list after the predicted draft (see Draft predictor), so a pick is offered as the player you'd likely take with it.</p>`+(top.length?top.map((d,i)=>{const hasPick=d.outs.some(p=>p.id in pk);return `<div class="li"><div><b>${d.outs.map(lab).join(' + ')}</b> for <b>${d.ins.map(p=>h(p.name)).join(' + ')}</b> <span class="m">(${h(tn(d.t))})</span>
+  <div class="m">${d.ins.map(p=>`${h(p.name)}: ${h(p.p)}, ${p.a}yo, ${p.proj} proj, KV ${p.kv}`).join('; ')}. You: best 22 ${sgn(r1(d.g))}, keeper value ${sgn(r1(d.dk))}. Them: keeper value ${sgn(r1(-d.dk))}, best 22 ${sgn(r1(d.their))}.</div></div>
+  ${hasPick?'':`<button class="sm" data-idea="${i}">Load</button>`}</div>`}).join(''):'<p class="m">No fair deals found that improve your 22 right now. Try again after a few picks, or mark more players Trade at evens.</p>');
+ ui.ideas=top;
+}
+function render(){SIM=null;model();head();picks();board();xcheck();teams();ground();pred();team();trade();moves();save()}
+
+document.addEventListener('click',e=>{
+ const fc=e.target.closest('[data-face]');if(fc){e.preventDefault();$('#photoIn').dataset.id=fc.dataset.face;$('#photoIn').click();return}
+ if(e.target.id==='sheet'){$('#sheet').hidden=true;return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.promo){S.promo={...S.promo,[b.dataset.promo]:1};return render()}
+ if(b.dataset.slot){openSheet(b.dataset.slot);return}
+ if(b.dataset.pickslot!==undefined){const k=b.dataset.pickslot,id=b.dataset.id,from=Object.keys(S.sel).find(q=>S.sel[q]===id),prev=S.sel[k];
+  const sel={...S.sel};if(from)delete sel[from];if(id)sel[k]=id;else delete sel[k];if(from&&prev&&canPlay(byId[prev],from))sel[from]=prev;S.sel=sel;$('#sheet').hidden=true;return render()}
+ if(b.dataset.impx){const k=b.dataset.impx;IMP[k]={t:Date.now(),gone:1};saveImpLocal(k);pushImp(k);rebuild();$('#impMsg').textContent='Back to the original '+IMPNAME[k].toLowerCase()+'.';return}
+ if(b.id==='gutAdd'){const n=$('#gutName').value.trim().toLowerCase(),p=P.find(x=>x.name.toLowerCase()===n)||P.find(x=>x.name.toLowerCase().includes(n));
+  if(!n||!p){$('#gutMsg').textContent='No player found with that name.';return}
+  const g={early:+$('#gutEarly').value,adj:+$('#gutAdj').value||0,note:$('#gutNote').value.trim(),out:$('#gutOut').checked?1:0};
+  if(!g.early&&!g.adj&&!g.out){delete S.gut[p.id]}else S.gut={...S.gut,[p.id]:g};
+  $('#gutMsg').textContent='Saved for '+p.name+'.';$('#gutName').value='';$('#gutAdj').value=0;$('#gutNote').value='';$('#gutEarly').value=0;$('#gutOut').checked=false;render();setup();return}
+ if(b.dataset.gutrm){const g={...S.gut};delete g[b.dataset.gutrm];S.gut=g;render();setup();return}
+ if(b.id==='findTrades'){b.textContent='Searching…';setTimeout(()=>{ideas();b.textContent='Find fair trades again'},20);return}
+ if(b.dataset.idea!==undefined){const d=ui.ideas[+b.dataset.idea];S.out=d.outs.map(p=>p.id);S.inn=d.ins.map(p=>p.id);render();$('#tradeOut').scrollIntoView({behavior:'smooth'});return}
+ if(b.id==='sheetX'){$('#sheet').hidden=true;return}
+ if(b.id==='optimise'){S.sel=bestSel().sel;render();$('#gMsg').textContent='Optimised: this is your best possible lineup from your current list, including draft picks marked here.';return}
+ if(b.dataset.flag){const k=b.dataset.flag,c=S.flag[k];S.flag={...S.flag,[k]:c==='keep'?'sell':c==='sell'?'':'keep'};if(!S.flag[k])delete S.flag[k];return render()}
+ if(b.dataset.draft){const t=clockTeam();S.hist.push(JSON.stringify([S.draft,S.own]));S.draft=S.draft.concat({id:b.dataset.draft,team:t});S.own={...S.own,[b.dataset.draft]:t};ui.clock='';return render()}
+ if(b.dataset.t){document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==b.dataset.t);if(b.dataset.t==='setup')setup();return}
+ if(b.dataset.p){ui.pos=b.dataset.p;document.querySelectorAll('#posF button').forEach(x=>x.setAttribute('aria-pressed',x===b));return board()}
+ if(b.dataset.sort){const k=b.dataset.sort;ui.dir=ui.sort===k?-ui.dir:1;ui.sort=k;return board()}
+ if(b.dataset.rm){S[b.dataset.rm]=S[b.dataset.rm].filter(x=>x!==b.dataset.id);return render()}
+ if(b.dataset.tr){const k=b.dataset.tr==='in'?'inn':'out';if(!S[k].includes(b.dataset.id))S[k].push(b.dataset.id);render();document.querySelector('[data-t=trade]').click();return}
+ const id=b.id;
+ if(id==='pass'){S.hist.push(JSON.stringify([S.draft,S.own]));S.draft=S.draft.concat({id:'',team:clockTeam()});return render()}
+ if(id==='undo'){const x=S.hist.pop();if(x){[S.draft,S.own]=JSON.parse(x);render()}return}
+ if(id==='outAdd'||id==='inAdd'){const inp=$(id==='outAdd'?'#outIn':'#inIn'),k=id==='outAdd'?'out':'inn',nm=inp.value.trim().toLowerCase();
+  const p=P.find(x=>x.name.toLowerCase()===nm&&((k==='out')===(owner(x)===S.me)));if(p&&!S[k].includes(p.id)){S[k].push(p.id);inp.value='';render()}return}
+ if(id==='clrTrade'){S.out=[];S.inn=[];return render()}
+ if(id==='doTrade'){S.hist.push(JSON.stringify([S.draft,S.own]));const own={...S.own},other=owner(byId[S.inn[0]]);
+  S.inn.forEach(i=>own[i]=S.me);S.out.forEach(i=>own[i]=other||'');S.own=own;S.out=[];S.inn=[];return render()}
+ if(id==='saveOrder'){const l=$('#order').value.split(/\n/).map(x=>x.trim()).filter(Boolean),bad=l.filter(x=>!TEAMS.includes(x));
+  if(bad.length){$('#orderMsg').textContent='Not a team in this league: '+bad.join(', ');return}S.order=l;S.orderSet=1;S.snake=$('#snake').checked;render();$('#orderMsg').textContent=l.length?`Saved ${l.length} lines.`:'Order cleared.';return}
+ if(id==='reset'){if(b.dataset.arm){S.hist.push(JSON.stringify([S.draft,S.own]));S.draft=[];S.own={};delete b.dataset.arm;b.textContent='Clear draft picks and trades';render();$('#resetMsg').textContent='Cleared. Undo last pick on the draft board brings it all back.'}else{b.dataset.arm=1;b.textContent='Tap again to clear'}return}
+});
+const setMe=v=>{S.me=v;S.out=[];S.inn=[];S.sel={};render()};
+$('#csvIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importFiles(fs)});
+$('#photoIn').addEventListener('change',e=>{const f=e.target.files[0],id=e.target.dataset.id;if(!f||!id)return;
+ const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),m=Math.min(img.width,img.height);
+  g.drawImage(img,(img.width-m)/2,(img.height-m)/4,m,m,0,0,96,96);try{localStorage.setItem('aflk-ph-'+id,c.toDataURL('image/jpeg',.8))}catch(err){$('#gMsg').textContent='Couldn’t save the photo in this browser.'}URL.revokeObjectURL(u);e.target.value='';render()};img.src=u});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true;if((e.key==='Enter'||e.key===' ')&&e.target.matches('span[data-face]')){e.preventDefault();e.target.click()}});
+$('#whoSel').addEventListener('change',e=>setMe(e.target.value));
+$('#s_me').addEventListener('change',e=>setMe(e.target.value));
+$('#clockSel').addEventListener('change',e=>{ui.clock=e.target.value;head();picks()});
+['mode','site','wv','we','wc','wk'].forEach(k=>$('#s_'+k).addEventListener('input',e=>{S[k]=k==='mode'?e.target.value:+e.target.value;if(k!=='mode')$('#v_'+k).textContent=S[k]+'%';render()}));
+$('#q').addEventListener('input',e=>{ui.q=e.target.value;board()});
+['#ageF','#rlF','#dfF','#showGone'].forEach(s=>$(s).addEventListener('change',board));$('#onlyMine').addEventListener('change',pred);
+
+fetch('league.json').then(r=>r.json()).then(L=>{BASE=L.players;COACH=L.coach||{};if(!S.orderSet)S.order=L.order;
+ P=buildPlayers().map(x=>({...x,name:x.n,pos:String(x.p).split('/')}));
+ P.forEach(p=>byId[p.id]=p);
+ TEAMS=[...new Set(P.map(p=>owner(p)).filter(Boolean))].sort();
+ if(S.me&&!TEAMS.includes(S.me))S.me='';
+ if(!S.gutSet){S.gutSet=1;const fn=n=>P.find(p=>p.name===n);
+  ['Cody Walker','Ethan Drever','Heath Mellody','Dougie Cochrane'].forEach(n=>{const p=fn(n);if(p)S.gut[p.id]={early:2}});
+  ['Caylen Murray','Ethan Matthews'].forEach(n=>{const p=fn(n);if(p)S.gut[p.id]={early:1}});
+  const ws=fn('Will Setterfield');if(ws)S.gut[ws.id]={adj:-10,note:'Essendon going young, role at risk'}}
+ seed2();seed3();
+ if(!S.promoSet){S.promoSet=1;const sw=P.find(p=>p.name==='Sam Swadling');if(sw)S.promo[sw.id]=1}
+ if(!S.flagSet){S.flagSet=1;const nm=n=>P.find(p=>p.name.toLowerCase()===n.toLowerCase());
+  ['Lachie Ash','Sam Swadling','Hugo Garcia','Lachlan McAndrew','Zac Bailey','Dyson Sharp','Trent Rivers','Jaspa Fletcher'].forEach(n=>{const p=nm(n);if(p)S.flag[p.id]='keep'});
+  ['Jordan de Goey','Kane Farrell','Logan Evans','Ollie Hollands'].forEach(n=>{const p=nm(n);if(p)S.flag[p.id]='sell'})}
+ $('#dataNote').textContent=`Data: league player export (17 Dec 2026: owners, clubs, ages, site projections, 2026 scores), league draft order (192 picks, from the mock draft board), expert keeper draft board (top 400, two versions averaged), community keeper rankings, and 2026 centre bounce attendance and kick-ins by round. Club changes are found by comparing the 2027 club with the 2026 club in the bounce and kick-in data; for those players the role adjustments are switched off, because their old role may not carry over. ${P.length} players.`;
+ render();
+ startSync();
+}).catch(()=>{$('#sub').textContent='Couldn’t load the player data. Reload the page to try again.'});
+}
+</script>
+</body>
+</html>

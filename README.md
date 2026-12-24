@@ -28,3 +28,9 @@ npm run dev
 ```
 
 Every push to `main` builds and publishes the site to GitHub Pages (`.github/workflows/deploy.yml`).
+
+## Notes
+
+- `CLAUDE.md`: full project notes: league rules, preferences, gut calls, how the model works, and how to update data.
+- `tools/`: the scripts used to build `public/league.json`.
+- `archive/`: the first version of the app.

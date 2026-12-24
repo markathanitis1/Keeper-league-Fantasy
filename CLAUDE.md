@@ -1,0 +1,134 @@
+# Howes It Going HQ: project notes
+
+Read this first in any new session. It holds everything agreed with Mark (the owner) so work can pick up where it left off.
+
+## What this is
+
+A draft and keeper helper for **The Sippy Cup**, a 12-team AFL Fantasy keeper league. Mark coaches **"Howes it going"**.
+
+- Live site: https://markathanitis1.github.io/Keeper-league-Fantasy/
+- Repo: `markathanitis1/Keeper-league-Fantasy` (public, at Mark's choice; he's fine with everything in it being visible).
+- **Workflow: commit and push straight to `main`. No pull requests.** Each push builds and deploys via `.github/workflows/deploy.yml` (Pages source: GitHub Actions). It takes about a minute. Check the run with `gh run list -R markathanitis1/Keeper-league-Fantasy`.
+- Earlier version: a single-file Claude artifact, "Howes It Going HQ" (https://claude.ai/artifact/URbGVRoEJpm8HntLVbAvzr). A copy is in `archive/claude-artifact-v1.html`. Its backups can be restored in the new site.
+
+## League rules
+
+- AFL Fantasy scoring.
+- 22 on field: 6 DEF, 8 MID, 1 RUC, 6 FWD, 1 UTL. Plus 4 emergencies (one per position) and 6 bench.
+- 32-player primary list plus 1 rookie-list spot.
+  - Rookie-list eligibility: 2 seasons or fewer and 25 career games or fewer.
+  - A rookie-list player must be promoted before he can play.
+- Byes: best 14 of 22 count.
+- Ladder ties are broken by percentage.
+- Positions change after rounds 5, 11 and 17.
+- 2026 national draft season. The league draft is 16 rounds × 12 = 192 picks, with traded picks, so the order is a full list of 192 (`data/order192.json`, also `order` in `league.json`).
+- Tasmania (TAS) players project 0 for 2027; their first season is 2028.
+
+## Mark's preferences
+
+- **Strategy: "balanced, leaning towards contending"** (mode `lean`).
+- Consider each list's average age.
+- **Forwards are at a premium**, and dual MID/FWD players are valuable. Forwards get ×0.9 and dual-position players ×0.93 on the draft score; lower is better.
+- Sam Swadling is promoted from the rookie list and counts in the 22.
+- Untouchable: Lachie Ash, Sam Swadling, Hugo Garcia, Lachlan McAndrew, Zac Bailey, Dyson Sharp, Trent Rivers, Jaspa Fletcher.
+- Tradeable at evens: Jordan De Goey, Kane Farrell, Logan Evans, Ollie Hollands.
+- Gut calls, seeded in `src/store.ts` → `seed()`:
+  - **Goes early:** Cody Walker, Ethan Drever, Heath Mellody, Dougie Cochrane.
+  - **Might go early:** Caylen Murray, Ethan Matthews.
+  - **Will Setterfield −10:** Essendon going young.
+  - **Luke Pedlar +16:** Port forward role, +13 to +20.
+  - **Callum Mills:** injured, out for 2027 (projects 0; 2028–29 still count for keeper value).
+- Players missing from Mark's personal rankings file (draftees, and the unranked tail past rank 457) keep their score from the other three sources. They are not penalised.
+- Wants it visually appealing, with stats to back every call. Plain-English labels.
+
+## How data updates work
+
+1. **In the app:** More → Update the data. It accepts three CSV types and detects which is which in `src/engine/imports.ts` → `readCSV`:
+   - **League player export:** has `owner` and `projAvg` columns, plus `name`, `team`, `position`, `age`, `careerGames`, `seasons`, `avgPts`, `L5`, `L3`, `L1`, `games`, `TOG%`.
+   - **Centre bounce rounds:** `Player`, `Club`, round columns and `Season Avg`.
+   - **Kick-in rounds:** `Player`, `Club`, round columns and `Average`.
+
+   These uploads are saved only on that device. On a device, an upload overrides the base data until "Use original" is pressed.
+2. **Via Claude:** when Mark sends a file in chat, merge it into `public/league.json` (the base data every device loads), then commit and push. That's how data reaches every device. If it's a new kind of data, add fields to `RawPlayer` in `src/engine/types.ts` and use them.
+3. **Gut calls:** set on any player card ("Your call"), or added to `seed()` for everyone. Bump `seeded` handling if new seeds must apply to existing devices. `seed()` only runs when `state.seeded < 1`.
+
+Picks, shortlist, gut calls and settings live in each browser's localStorage (`hq-state-v1`, `hq-imports-v1`). Backup and restore move them between devices.
+
+## Data: `public/league.json`
+
+`{ players: RawPlayer[], order: string[192], coach: {team: coach} }`. 791 players. Short keys:
+
+- `n` name, `c` club, `p` position (`MID/FWD` for dual), `o` owner team (blank means free agent), `a` age, `cg` career games, `s` seasons.
+- `pj` league-site projection, `av` 2026 avg, `l5`/`l3`/`l1` last 5/3/1, `g` 2026 games, `tog` time on ground %.
+- `cr` community rank, `er` expert rank (board), `kb`/`kc`/`kx`/`ks` personal ranks (balanced/contend/rebuild/single-season).
+- `cba` centre bounce % season, `cba6` last 6, `cbaE` early, `cbaR` per round; `ki`/`ki6` kick-ins season/last 6.
+- `old` previous club (changed clubs), `rk` on a rookie list.
+- `dp` 2026 draft pick, `dt` draftee tags, `ds` draftee summary, `dc` draftee comps [comp, games, avg] (from the Draftee Guide PDF, which is not stored here as it's a paid guide).
+- `a25`/`a24` 2025/2024 avg, `l10` last 10, `h1`/`h2` halves, `adj` adjusted avg, `kpos` the rankings file's position when it differs.
+
+There are no game-by-game scores yet. If Mark supplies round-by-round scores, add them; they'd unlock a real per-game chart and in-season form.
+
+Original source files are not in the repo (it is public); ask Mark to re-send them if a rebuild is needed. Python build scripts are in `tools/`: `prep.py` builds `league.json`, `draftees.py` parses the guide, `kr.py` merges the personal rankings. They were written for the original upload filenames, so adjust paths before rerunning. Check for name clashes when matching by short name: the Chad/Corey Warner bug came from that.
+
+## The model (`src/engine/model.ts`)
+
+- **Our projection** (`ourParts`):
+  - Form = 0.5·avg + 0.3·L5 + 0.2·L3, weighted by w = min(games, 14)/14.
+  - The rest comes from a fallback: 0.6·site + 0.4·prior if career games ≥ 10, where prior = 0.75·a25 + 0.25·a24; otherwise the site projection.
+  - Plus an age curve `grow(a)·0.6`.
+  - Plus a centre-bounce change for mids: (cba6 − cba)·0.12, capped −4 to +5, skipped for club changers.
+  - Plus a kick-in change for defenders: (ki6 − ki)·1.5, capped −3 to +4.
+  - Plus draftee tags (Early Impact +3, Senior Experience +1.5, Ball Magnet +1.5, Injury −3).
+- **2027 projection** = site% · pj + (1 − site%) · ours + gut adjustment. Site trust defaults to 50%.
+- **Keeper value (KV)**:
+  - 3-year value over replacement (the 12×starters-th player at his best position), with each year floored at −15.
+  - Discounted by mode: contend [1, .4, .2], lean [1, .55, .35], balanced [1, .7, .5], rebuild [.6, .9, .9].
+- **Draft score**:
+  - A geometric blend of KV rank (35), expert (25, default 450), community (15, default 800) and personal (25, chosen by mode).
+  - Then forward ×0.9 and dual-position ×0.93.
+  - "Board rank" in the UI is the rank among players still available.
+- **Lineups:** exact min-cost-flow solver (`solve`), with tie-breaks that put dual-position players at FWD first.
+- **Mock draft** (`analysis.ts` → `simulate`): each team takes the best available, adjusted for open spots, list age and gut calls. Teams with full lists pass.
+- **Insight** (`insight.ts`):
+  - the projection breakdown (`explain`)
+  - the likely range (`range`, a heuristic from score spread, games and age; labelled as an estimate)
+  - position percentiles
+  - tiers (a new tier at a 1.5-point gap or 4-point width)
+  - the pick plan and team windows (2027–29 best 22 after the mock)
+
+## Checks after changes
+
+Run `npm run build`, then `npx vite preview`. Check with Playwright at 390px and 1400px:
+
+- no page errors
+- Mark's best 22 = **1404** (pre-draft)
+- top recommendations: Walker, Drever, Mellody, Hall-Kahan
+- the mock has Mark taking **Watson, Curtis, Lord** at picks 10–12
+- Pedlar projects **68**, Mills projects 0
+
+These change once real picks or new data go in; update this list when they do.
+
+## Code map
+
+- `src/App.tsx`: shell, hash routes (`#/draft`, `#/shortlist`, `#/predict`, `#/lineup`, `#/trades`, `#/compare`, `#/teams`, `#/market`, `#/settings`). Desktop sidebar; phone bottom tabs (Draft, Shortlist, Predict, Lineup, More).
+- `src/store.ts`: state, localStorage, undo, seed, backup and restore.
+- `src/engine/*`: types, model, imports, league context (`buildCtx`), analysis, insight, ground.
+- `src/screens/*`: one file per page; `DraftViews.tsx` holds the tiers, draft grid and pick plan; `PlayerSheet.tsx` is the player card.
+- `src/ui/kit.tsx` (faces, badges, tags, star, sheet), `src/ui/charts.tsx` (waterfall, range bar, form bars, percentiles, window chart, heatmap), `src/ui/status.tsx` (availability).
+- `src/styles.css`: dark and light tokens. Accent #ff3b5c; gold for "you".
+
+## Ideas agreed for later
+
+Season mode, after the draft:
+- weekly score imports with hot and cold form
+- a bye planner (best 14 of 22)
+- a position-change tracker (after rounds 5, 11 and 17)
+- injury and team-news calls
+
+Optional cloud sync between devices.
+
+## Conventions
+
+- Commit messages end with the session's Co-Authored-By and Claude-Session lines; no model names in commits or code.
+- Never put Mark's email in the repo or in requests to outside services. Commits use `markathanitis1@users.noreply.github.com`.
+- Australian spelling and plain English in the UI.
