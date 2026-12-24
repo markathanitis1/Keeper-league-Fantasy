@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { useApp } from '../app-context';
 import { evalTrade, fairTrades, type Idea } from '../engine/analysis';
+import { keeperLine } from '../engine/insight';
+import { KEEP_MAX } from '../engine/types';
 import { recordTrade } from '../actions';
 import { update } from '../store';
 import { Face } from '../ui/kit';
@@ -39,6 +41,13 @@ export function Trades() {
             <div className="stat"><b className={ev.dk >= 0 ? 'up' : 'dn'}>{sgn(ev.dk)}</b><span>Your keeper value</span></div>
             {ev.their.map(t => <div key={t.t} className="stat"><b>{sgn(t.d)}</b><span>{t.t}: best 22</span></div>)}
           </div>
+          {(() => {
+            const kl = keeperLine(c, me), below = ev.ins.filter(p => !kl.makes(p)), lost = ev.outs.filter(p => kl.makes(p));
+            return <>
+              {below.length > 0 && <p className="tag gold" style={{ fontSize: 13, marginBottom: 10, whiteSpace: 'normal' }}>{below.map(p => p.name).join(', ')} wouldn’t make your best {KEEP_MAX} keepers, so only his 2027 scores count for you.</p>}
+              {lost.length > 0 && <p className="sm m" style={{ marginBottom: 10 }}>You give up {lost.length} of your projected {KEEP_MAX} keepers: {lost.map(p => `${p.name} (#${kl.rank(p)})`).join(', ')}.</p>}
+            </>;
+          })()}
           {ev.untouchable.length > 0 && <p className="tag hot" style={{ fontSize: 13, marginBottom: 10 }}>You marked {ev.untouchable.map(p => p.name).join(', ')} untouchable. Only for a big overpay.</p>}
           <ul className="ul">
             {ev.pre && <li>Judged on every list after the predicted draft, so empty spots you’ll fill at the draft don’t count against you.</li>}

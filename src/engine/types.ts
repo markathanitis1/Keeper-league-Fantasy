@@ -5,7 +5,9 @@ export type Mode = 'contend' | 'lean' | 'balanced' | 'rebuild';
 export const POS: Pos[] = ['DEF', 'MID', 'RUC', 'FWD'];
 export const LINES: Line[] = ['DEF', 'MID', 'RUC', 'FWD', 'UTL'];
 export const START: Record<Line, number> = { DEF: 6, MID: 8, RUC: 1, FWD: 6, UTL: 1 };
-export const LIST = 32;
+export const LIST = 30;
+export const KEEP_MAX = 17;
+export const KEEP_MIN = 10;
 export const TEAMS_N = 12;
 
 /** A player as stored in league.json (short keys keep the file small). */

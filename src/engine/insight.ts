@@ -1,7 +1,7 @@
 import type { Ctx } from './league';
 import { ourParts, r1 } from './model';
 import { simulate } from './analysis';
-import { LINES, POS, type Line, type Player, type Pos } from './types';
+import { KEEP_MAX, LINES, POS, type Line, type Player, type Pos } from './types';
 
 /* ---------- why this number ---------- */
 export interface Step { label: string; v: number; kind: 'base' | 'add' | 'total' }
@@ -135,3 +135,22 @@ export function windows(c: Ctx): Window[] {
   return res;
 }
 export const POS4 = POS;
+
+/* ---------- keeper line: only your best 17 carry over ---------- */
+export interface KeeperLine { list: Player[]; cut: Player | null; rank: (p: Player) => number; makes: (p: Player) => boolean }
+const klCache = new WeakMap<Ctx, Map<string, KeeperLine>>();
+/** A team's likely keepers next year: its primary list (after the predicted draft) by keeper value. */
+export function keeperLine(c: Ctx, team: string): KeeperLine {
+  let m = klCache.get(c);
+  if (!m) { m = new Map(); klCache.set(c, m); }
+  const hit = m.get(team);
+  if (hit) return hit;
+  const pre = c.S.order.length > c.S.draft.length;
+  const got = pre ? simulate(c).st[team]?.got || [] : [];
+  const list = c.roster(team).filter(p => c.active(p)).concat(got.filter(p => c.active(p))).sort((a, b) => b.kv - a.kv);
+  const cut = list[KEEP_MAX - 1] ?? null;
+  const rank = (p: Player) => { const i = list.findIndex(q => q.id === p.id); return i >= 0 ? i + 1 : list.filter(q => q.kv > p.kv).length + 1; };
+  const res: KeeperLine = { list, cut, rank, makes: p => rank(p) <= KEEP_MAX };
+  m.set(team, res);
+  return res;
+}

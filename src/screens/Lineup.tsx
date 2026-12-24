@@ -4,7 +4,8 @@ import { useApp } from '../app-context';
 import { bestSel, canPlay, currentSel, isEmg, selTotal, slotPos } from '../engine/ground';
 import { update } from '../store';
 import { Face, PosBadges, Sheet } from '../ui/kit';
-import type { Player } from '../engine/types';
+import { KEEP_MAX, KEEP_MIN, type Player } from '../engine/types';
+import { keeperLine } from '../engine/insight';
 
 const PITCH = (
   <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
@@ -77,6 +78,7 @@ export function Lineup() {
               <Face p={p} size="sm" /><div className="grow"><div className="name">{p.name}</div><div className="sub">{p.p} · {p.a}{!c.active(p) ? ' · rookie list' : ''}</div></div><span className="num">{p.proj}</span>
             </div>)) : <p className="m sm">Nobody on the bench yet.</p>}</div>
         </div>
+        <KeeperCard />
         <p className="note">Rookie-list players can’t be picked until promoted. Open a player to promote him or add a photo.</p>
       </aside>
       <SlotSheet slot={slot} sel={sel} onClose={() => setSlot(null)} />
@@ -109,5 +111,28 @@ function SlotSheet({ slot, sel, onClose }: { slot: string | null; sel: Record<st
         {cur && <button className="btn" style={{ marginTop: 12 }} onClick={() => choose('')}>Leave this spot empty</button>}
       </div>
     </Sheet>
+  );
+}
+
+function KeeperCard() {
+  const { c, openPlayer } = useApp();
+  const kl = keeperLine(c, c.S.me);
+  const pre = c.S.order.length > c.S.draft.length;
+  return (
+    <div className="card">
+      <div className="card-h"><h3>Next year’s keepers</h3><p>Keep {KEEP_MIN} to {KEEP_MAX}. Your best {KEEP_MAX} by keeper value{pre ? ', including the players the mock expects you to draft (in italics)' : ''}. Rookie list kept separately.</p></div>
+      <div className="list">
+        {kl.list.slice(0, KEEP_MAX + 3).map((p, i) => {
+          const drafted = c.owner(p) !== c.S.me;
+          return (
+            <div key={p.id} className={'li click' + (i === KEEP_MAX ? ' kcut' : '')} style={i >= KEEP_MAX ? { opacity: 0.55 } : undefined} onClick={() => openPlayer(p.id)}>
+              <span className="num" style={{ width: 24, color: 'var(--mute)' }}>{i + 1}</span>
+              <div className="grow"><div className="name" style={drafted ? { fontStyle: 'italic', fontWeight: 500 } : undefined}>{p.name}</div><div className="sub">{p.p} · {p.a}yo{drafted ? ' · mock pick' : ''}</div></div>
+              <span className="sm m">KV <b style={{ color: 'var(--ink)' }}>{p.kv}</b></span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

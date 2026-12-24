@@ -3,7 +3,8 @@ import { Camera, Columns3, Lock, Plus } from 'lucide-react';
 import { useApp } from '../app-context';
 import { Face, PlayerTags, PosBadges, Seg, Sheet, Spark, StarBtn, savePhoto } from '../ui/kit';
 import { FormBars, PctBars, RangeBar, Waterfall } from '../ui/charts';
-import { availRank, explain, percentiles, range } from '../engine/insight';
+import { availRank, explain, keeperLine, percentiles, range } from '../engine/insight';
+import { KEEP_MAX } from '../engine/types';
 import { availability } from '../ui/status';
 import { addToTrade, draftPlayer, promote, setGut, toggleCmp, toggleFlag } from '../actions';
 import { sgn } from '../engine/model';
@@ -24,6 +25,7 @@ function Body({ id, onClose }: { id: string; onClose: () => void }) {
   const [note, setNote] = useState(g.note ?? '');
   useEffect(() => { setAdj(String(g.adj ?? 0)); setNote(g.note ?? ''); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const saveGut = (patch: Partial<typeof g>) => setGut(p.id, { ...g, ...patch });
+  const kl = c.S.me ? keeperLine(c, c.S.me) : null, kr = kl ? kl.rank(p) : 0;
   const why = explain(c, p), rg = range(p), pc = percentiles(c, p), av = availability(c, p);
   const stat = (label: string, v: unknown, cls = '') => <div className="stat"><b className={cls}>{v == null || v === '' ? '–' : String(v)}</b><span>{label}</span></div>;
 
@@ -56,6 +58,12 @@ function Body({ id, onClose }: { id: string; onClose: () => void }) {
       <div className="card"><div className="stats">
         {stat('2027 proj', p.proj)}{stat('Keeper value', p.kv, p.kv >= 0 ? 'up' : 'dn')}{stat('Board rank', availRank(c, p) ?? '–')}{stat('2028', Math.round(p.y[1]))}{stat('2029', Math.round(p.y[2]))}
       </div>
+        {kl && kl.cut && (!owner || mine) && p.rk == null && (
+          <div className={'keeperline ' + (kr <= KEEP_MAX ? 'in' : 'outk')}>
+            <b>{kr <= KEEP_MAX ? `Would be keeper #${kr} of your ${KEEP_MAX}` : `Below your keeper line (#${kr})`}</b>
+            <span>{kr <= KEEP_MAX ? (mine ? 'He carries over to 2028 on current numbers.' : 'If you got him, he’d carry over to 2028 on current numbers.') : `Only your best ${KEEP_MAX} carry over. Your #${KEEP_MAX} is ${kl.cut.name} (KV ${kl.cut.kv}). Value past 2027 won’t count for you unless he passes that.`}</span>
+          </div>
+        )}
         <div style={{ marginTop: 14 }}>
           <div className="row" style={{ justifyContent: 'space-between' }}><h4>Likely 2027 range</h4><span className={'tag ' + (rg.label === 'Safe' ? 'ok' : rg.label === 'Steady' ? 'info' : rg.label === 'Volatile' ? 'gold' : 'hot')}>{rg.label}</span></div>
           <RangeBar p={p} r={rg} />

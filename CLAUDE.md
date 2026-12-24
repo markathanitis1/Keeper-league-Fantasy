@@ -19,10 +19,7 @@ From the league app's settings screens (sent Dec 2026):
   - TOG threshold 25%: a player under 25% time on ground is treated as not playing.
   - **Emergency loopholing on:** emergencies can cover empty lineup slots.
 - **Lineup:** 22 on field (6 DEF, 8 MID, 1 RUC, 6 FWD, 1 UTL). 4 emergencies (one each DEF/MID/RUC/FWD, none for UTL).
-- **Squad size: unresolved conflict.**
-  - The app's settings say **30 players per team** (22 starters, 4 emergencies, 4 bench).
-  - Mark earlier said 32, with 6 bench: 16 keepers + 16 drafted.
-  - The site currently uses `LIST = 32` in `src/engine/types.ts`. Confirm with Mark before changing it.
+- **Squad: 30 players** (22 starters, 4 emergencies, 4 bench) plus 1 rookie-list spot. The league changed it from 32; `LIST = 30` in `src/engine/types.ts`.
 - **Lists:** no injury list, no veteran list, no key positions, no custom positions.
 - **Keepers: minimum 10, maximum 17 each year.** Only a player who'd make your 17 keepers carries value past this season.
 - **Pick trading** is enabled (future picks tradeable until 2027).
@@ -116,13 +113,14 @@ Original source files are not in the repo (it is public); ask Mark to re-send th
   - position percentiles
   - tiers (a new tier at a 1.5-point gap or 4-point width)
   - the pick plan and team windows (2027–29 best 22 after the mock)
+  - the keeper line (`keeperLine`): a team's best 17 by keeper value after the mock; shown on player cards, in the trade lab and on the lineup page
 
 ## Checks after changes
 
 Run `npm run build`, then `npx vite preview`. Check with Playwright at 390px and 1400px:
 
 - no page errors
-- Mark's best 22 = **1404** (pre-draft)
+- Mark's best 22 = **1404** (pre-draft); with 30-player squads Mark has 22 picks for 14 spots (8 spare)
 - top recommendations: Walker, Drever, Mellody, Hall-Kahan
 - the mock has Mark taking **Watson, Curtis, Lord** at picks 10–12
 - Pedlar projects **68**, Mills projects 0

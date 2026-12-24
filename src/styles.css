@@ -410,3 +410,11 @@ svg.win .lab { fill: var(--ink); font: 700 13px var(--font); }
   .cmp { grid-template-columns: 104px repeat(var(--n), minmax(118px, 1fr)); min-width: calc(104px + var(--n) * 118px); }
   .cmp > div { padding: 8px; font-size: 13px; }
 }
+
+.keeperline { margin-top: 14px; padding: 10px 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.keeperline b { font-size: 14px; }
+.keeperline span { color: var(--mute); }
+.keeperline.in { background: var(--good-bg); } .keeperline.in b { color: var(--good); }
+.keeperline.outk { background: var(--hi-bg); } .keeperline.outk b { color: var(--hi); }
+.li.kcut { position: relative; border-top: 2px dashed var(--hi); }
+.li.kcut::before { content: 'Keeper line'; position: absolute; top: -9px; right: 0; line-height: 16px; font-size: 10.5px; font-weight: 700; color: var(--hi); background: var(--card); padding: 0 6px; }
