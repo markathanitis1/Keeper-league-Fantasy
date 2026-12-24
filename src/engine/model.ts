@@ -1,0 +1,139 @@
+import { LINES, POS, START, type Line, type Lineup, type Player, type RawPlayer, type State } from './types';
+
+export const r1 = (n: number) => Math.round(n * 10) / 10;
+export const sgn = (n: number) => (n > 0 ? '+' : '') + r1(n);
+
+/** Points a player is expected to gain (or lose) in a year at this age. */
+export const grow = (a: number) =>
+  a <= 19 ? 7 : a <= 20 ? 6 : a <= 21 ? 5 : a <= 22 ? 4 : a <= 23 ? 3 : a <= 24 ? 1.5 : a <= 27 ? 0 : a <= 29 ? -1 : a <= 30 ? -2.5 : a <= 31 ? -3.5 : a <= 32 ? -5 : -7;
+
+const DISC: Record<State['mode'], number[]> = {
+  contend: [1, 0.4, 0.2],
+  lean: [1, 0.55, 0.35],
+  balanced: [1, 0.7, 0.5],
+  rebuild: [0.6, 0.9, 0.9]
+};
+
+export function toPlayers(raw: RawPlayer[]): Player[] {
+  return raw.map(x => ({
+    ...x,
+    id: x.id ?? x.n + '|' + x.c,
+    name: x.n,
+    pos: String(x.p).split('/') as Player['pos'],
+    my: 0, proj: 0, y: [0, 0, 0], kv: 0, rv: 0, kr: null, score: 0, dr: 0,
+    early: 0, out: false, rl: false, cbaUp: false, kiUp: false, sleeper: false, hype: false
+  }));
+}
+
+/** Projections, keeper value and draft score for every player. Mutates the players. */
+export function model(P: Player[], S: State) {
+  const ws = S.site / 100, disc = DISC[S.mode];
+  for (const p of P) {
+    let my: number;
+    if (p.c === 'TAS') my = 0;
+    else {
+      const g = p.g || 0;
+      const f = 0.5 * (p.av ?? p.pj) + 0.3 * (p.l5 ?? p.av ?? p.pj) + 0.2 * (p.l3 ?? p.av ?? p.pj);
+      const w = Math.min(g, 14) / 14;
+      const prior = p.a25 != null ? (p.a24 != null ? 0.75 * p.a25 + 0.25 * p.a24 : p.a25) : null;
+      const fb = prior != null && (p.cg ?? 0) >= 10 ? 0.6 * p.pj + 0.4 * prior : p.pj;
+      my = w * f + (1 - w) * fb + grow(p.a) * 0.6;
+      if (!p.old && p.cba6 != null && p.cba != null && p.pos.includes('MID')) my += Math.max(-4, Math.min(5, (p.cba6 - p.cba) * 0.12));
+      if (!p.old && p.ki6 != null && p.ki != null && p.pos.includes('DEF')) my += Math.max(-3, Math.min(4, (p.ki6 - p.ki) * 1.5));
+      if (p.dt && !((p.g ?? 0) > 0)) {
+        const t = p.dt;
+        my += (t.includes('Early Impact') ? 3 : 0) + (t.includes('Senior Experience') ? 1.5 : 0) + (t.includes('Ball Magnet') ? 1.5 : 0) - (t.includes('Injury') ? 3 : 0);
+      }
+      my = Math.max(0, my);
+    }
+    const gut = S.gut[p.id];
+    const gA = gut?.adj || 0, out = !!gut?.out;
+    p.my = r1(Math.max(0, my + gA));
+    p.proj = p.c === 'TAS' ? 0 : r1(Math.max(0, ws * p.pj + (1 - ws) * my + gA));
+    p.early = gut?.early || 0;
+    // Injured for 2027: zero this year, but 2028-29 still count at his normal level.
+    const base = out ? r1(Math.max(0, (1 - ws) * my + ws * Math.max(p.pj, my) + gA)) : p.proj;
+    p.y = [out ? 0 : p.proj, base + grow(p.a + 1), base + grow(p.a + 1) + grow(p.a + 2)];
+    p.out = out;
+    if (out) { p.proj = 0; p.my = 0; }
+    p.rl = (p.s ?? 9) <= 2 && (p.cg ?? 99) <= 25;
+    p.cbaUp = p.cba6 != null && p.cba != null && p.cba6 - p.cba >= 10 && p.cba6 >= 35;
+    p.kiUp = p.ki6 != null && p.ki != null && p.ki6 - p.ki >= 1.5 && p.ki6 >= 3;
+  }
+  const repl: Record<string, number> = {};
+  for (const x of POS) {
+    const l = P.filter(p => p.pos.includes(x)).map(p => p.proj).sort((a, b) => b - a);
+    repl[x] = l[Math.min(12 * START[x], l.length) - 1] ?? 0;
+  }
+  for (const p of P) {
+    const v = p.y.map(y => Math.max(-15, Math.max(...p.pos.map(x => y - repl[x]))));
+    p.kv = r1(v.reduce((s, x, i) => s + x * disc[i], 0));
+  }
+  [...P].sort((a, b) => b.kv - a.kv).forEach((p, i) => (p.rv = i + 1));
+  for (const p of P) {
+    p.kr = p.kb == null ? null : S.mode === 'contend' ? p.kc! : S.mode === 'rebuild' ? p.kx! : S.mode === 'lean' ? Math.round((p.kb + p.kc!) / 2) : p.kb;
+    const re = p.er ?? 450, rc = p.cr ?? 800, rk = p.kr, wk = rk == null ? 0 : S.wk || 0;
+    // Players the personal list doesn't rank keep their score from the other three sources.
+    p.score = Math.exp((S.wv * Math.log(p.rv) + S.we * Math.log(re) + S.wc * Math.log(rc) + (wk ? wk * Math.log(rk!) : 0)) / ((S.wv + S.we + S.wc + wk) || 1));
+    if (p.pos.includes('FWD')) p.score *= 0.9;
+    if (p.pos.length > 1) p.score *= 0.93;
+    const cons = rk == null ? Math.sqrt(re * rc) : Math.cbrt(re * rc * rk);
+    p.sleeper = p.rv < 220 && cons / p.rv > 1.8;
+    p.hype = cons < 160 && p.rv / cons > 1.8;
+  }
+  [...P].sort((a, b) => a.score - b.score).forEach((p, i) => (p.dr = i + 1));
+}
+
+/** Tie-breaks so dual-position players fill FWD first, then DEF, RUC, MID; UTL last. */
+const EPS: Record<Line, number> = { FWD: -0.003, DEF: -0.002, RUC: -0.001, MID: 0, UTL: 0.004 };
+
+/** Best legal 22: min-cost flow from players to line slots. */
+export function solve(list: Player[]): Record<Line, Player[]> {
+  const T = LINES, n = list.length, N = n + T.length + 2, src = n + T.length, snk = src + 1;
+  type E = { v: number; c: number; w: number; r: number };
+  const G: E[][] = Array.from({ length: N }, () => []);
+  const add = (u: number, v: number, c: number, w: number) => {
+    G[u].push({ v, c, w, r: G[v].length });
+    G[v].push({ v: u, c: 0, w: -w, r: G[u].length - 1 });
+  };
+  list.forEach((p, i) => {
+    add(src, i, 1, -p.proj);
+    T.forEach((x, j) => { if (x === 'UTL' || p.pos.includes(x as never)) add(i, n + j, 1, EPS[x]); });
+  });
+  T.forEach((x, j) => add(n + j, snk, START[x], 0));
+  for (let it = 0; it < 40; it++) {
+    const d = Array(N).fill(Infinity), pv: ([number, number] | null)[] = Array(N).fill(null);
+    d[src] = 0;
+    for (let k = 0; k < N; k++) {
+      let ch = false;
+      for (let u = 0; u < N; u++) {
+        if (d[u] === Infinity) continue;
+        const gu = G[u];
+        for (let ei = 0; ei < gu.length; ei++) {
+          const e = gu[ei];
+          if (e.c > 0 && d[u] + e.w < d[e.v] - 1e-9) { d[e.v] = d[u] + e.w; pv[e.v] = [u, ei]; ch = true; }
+        }
+      }
+      if (!ch) break;
+    }
+    if (d[snk] >= -1e-9) break;
+    let v = snk;
+    while (v !== src) { const [u, ei] = pv[v]!; const e = G[u][ei]; e.c--; G[v][e.r].c++; v = u; }
+  }
+  const on: Record<Line, Player[]> = { DEF: [], MID: [], RUC: [], FWD: [], UTL: [] };
+  list.forEach((p, i) => {
+    const e = G[i].find(e => e.v >= n && e.v < n + T.length && e.c === 0);
+    if (e) on[T[e.v - n]].push(p);
+  });
+  LINES.forEach(x => on[x].sort((a, b) => b.proj - a.proj));
+  return on;
+}
+
+export function makeLineup(list: Player[], active: (p: Player) => boolean): Lineup {
+  const act = list.filter(active);
+  const on = solve(act), ids = new Set(LINES.flatMap(x => on[x]).map(p => p.id));
+  const bench = act.filter(p => !ids.has(p.id)).sort((a, b) => b.proj - a.proj);
+  const open = {} as Record<Line, number>;
+  LINES.forEach(x => (open[x] = START[x] - on[x].length));
+  return { on, bench, open, total: r1(LINES.reduce((s, x) => s + on[x].reduce((t, p) => t + p.proj, 0), 0)) };
+}
