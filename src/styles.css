@@ -418,3 +418,15 @@ svg.win .lab { fill: var(--ink); font: 700 13px var(--font); }
 .keeperline.outk { background: var(--hi-bg); } .keeperline.outk b { color: var(--hi); }
 .li.kcut { position: relative; border-top: 2px dashed var(--hi); }
 .li.kcut::before { content: 'Keeper line'; position: absolute; top: -9px; right: 0; line-height: 16px; font-size: 10.5px; font-weight: 700; color: var(--hi); background: var(--card); padding: 0 6px; }
+
+.pc.loop .face { box-shadow: 0 0 0 3px var(--hi); }
+.pc.loop .nm { color: #ffe08a; }
+.pc.loop .sc { background: var(--hi); color: #231a00; }
+.pc.loop .sc i { color: #4a3a00; }
+.pc.off .face { filter: grayscale(1); opacity: .6; }
+.loopcard .loop-row { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+.loopcard .loop-row:first-of-type { border-top: 0; padding-top: 0; }
+.loopcard ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--mute); }
+.loopcard ol b { color: var(--ink); }
+.lk { all: unset; cursor: pointer; color: var(--ink); font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; }
+.lk:focus-visible { outline: 2px solid var(--info); }

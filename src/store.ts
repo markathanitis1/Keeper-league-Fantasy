@@ -6,7 +6,7 @@ const KEY = 'hq-state-v1', IKEY = 'hq-imports-v1';
 export const defaults = (): State => ({
   v: 1, me: 'Howes it going', mode: 'lean', site: 50, wv: 35, we: 25, wc: 15, wk: 25,
   draft: [], own: {}, order: [], snake: true, out: [], inn: [], hist: [],
-  flag: {}, promo: {}, sel: {}, gut: {}, theme: 'dark', fav: [], cmp: [], t: 0
+  flag: {}, promo: {}, sel: {}, gut: {}, theme: 'dark', fav: [], cmp: [], round: 1, fix: {}, dnp: {}, loops: [], t: 0
 });
 
 function load<T>(k: string): T | null { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : null; } catch { return null; } }

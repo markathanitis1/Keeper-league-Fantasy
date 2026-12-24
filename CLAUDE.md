@@ -151,3 +151,10 @@ Optional cloud sync between devices.
 - Commit messages end with the session's Co-Authored-By and Claude-Session lines; no model names in commits or code.
 - Never put Mark's email in the repo or in requests to outside services. Commits use `markathanitis1@users.noreply.github.com`.
 - Australian spelling and plain English in the UI.
+
+## Fixture and emergency loopholes
+- 2027 fixture transcribed by hand into `data/fixture-2027.txt` (from the AFL's season PDF Mark sent). `python3 tools/fixture.py` writes it to `public/league.json` as `fixture[round] = [home, away, iso, label]`.
+- The PDF gives days plus night (N) / twilight (T) tags, not exact times. Placeholder times keep the order: day games 1:00, 2:10, 3:20pm in listed order, twilight 4:30pm, night 7:30pm.
+- Rounds 17–24 have matchups only (times TBC). Mark sets them in Lineup → "Game times & who's out" once announced (`S.fix[round]`, slot index or −1 for bye); hand-set times override the fixture per club. Byes come from the fixture (rounds 11–15).
+- `src/engine/round.ts` `roundPlan`: best 22 of players who play; then for each position, pair an emergency whose game ends (≥2h45m) before a starter's game. Leave that spot empty, the emergency covers it; keep him if he beats the starter's projection, else bring the starter in. Gain = E[max(0, X − t)] with X ~ N(proj, spread). Kept if gain ≥ 1.5. Assumes rolling lockout.
+- Optimise saves `sel` and `loops`. Swapping a slot by hand clears loops it touches.

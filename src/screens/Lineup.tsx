@@ -6,6 +6,9 @@ import { update } from '../store';
 import { Face, PosBadges, Sheet } from '../ui/kit';
 import { KEEP_MAX, KEEP_MIN, type Player } from '../engine/types';
 import { keeperLine } from '../engine/insight';
+import { BYE, CLUBS, GAME_SLOTS, beatChance, hasTimes, plays, roundPlan, roundTimes, spread } from '../engine/round';
+import { CalendarClock } from 'lucide-react';
+import type { Loop } from '../engine/types';
 
 const PITCH = (
   <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
@@ -32,17 +35,25 @@ const short = (p: Player) => p.name.split(' ')[0][0] + '. ' + p.name.split(' ').
 export function Lineup() {
   const { c, toast, openPlayer } = useApp();
   const [slot, setSlot] = useState<string | null>(null);
+  const [roundOpen, setRoundOpen] = useState(false);
   if (!c.S.me) return <p className="empty">Choose your team in Settings first.</p>;
+  const round = c.S.round || 1, times = roundTimes(c, round), timed = hasTimes(c, round);
+  const plan = roundPlan(c, round);
   const sel = currentSel(c), on = (k: string) => c.byId[sel[k]];
-  const total = selTotal(c, sel), best = bestSel(c).total;
+  const loops = (c.S.loops || []).filter(l => l.round === round && !sel[l.slot] && sel['E-' + l.pos] === l.e && c.byId[l.e] && c.byId[l.l]);
+  const loopAt = (k: string) => loops.find(l => l.slot === k);
+  const total = selTotal(c, sel) + loops.reduce((s, l) => s + l.t + l.gain, 0), best = plan.expected;
+  void bestSel;
   const used = new Set(Object.values(sel));
   const bench = c.roster(c.S.me).filter(p => !used.has(p.id)).sort((a, b) => b.proj - a.proj);
   const empty = Object.keys(sel).length ? 22 - Object.keys(sel).filter(k => !isEmg(k)).length : 22;
 
   const chip = (k: string) => {
-    const p = on(k), x = slotPos(k);
+    const p = on(k), x = slotPos(k), lp = loopAt(k);
+    if (!p && lp) { const e = c.byId[lp.e]; return <button key={k} className="pc loop" onClick={() => setSlot(k)} aria-label={`${x} loophole: ${e.name} covers this spot. Keep him if he scores ${Math.round(lp.t)} or more`}><Face p={e} /><span className="nm">Loop: {short(e)}</span><span className="sc">{Math.round(lp.t)}+<i>keep</i></span></button>; }
+    const off = p && !plays(c, round, p, times);
     return p
-      ? <button key={k} className="pc" onClick={() => setSlot(k)} aria-label={`${x}: ${p.name}, ${p.proj}. Change`}><Face p={p} /><span className="nm">{short(p)}</span><span className="sc">{p.proj}<i>{p.av ?? '–'}</i></span></button>
+      ? <button key={k} className={'pc' + (off ? ' off' : '')} onClick={() => setSlot(k)} aria-label={`${x}: ${p.name}, ${p.proj}${off ? ', not playing this round' : ''}. Change`}><Face p={p} /><span className="nm">{off ? '⚠ ' : ''}{short(p)}</span><span className="sc">{p.proj}<i>{p.av ?? '–'}</i></span></button>
       : <button key={k} className="pc empty" onClick={() => setSlot(k)} aria-label={`Empty ${x} spot. Choose a player`}><span className="face" /><span className="nm">Empty {x}</span><span className="sc">–</span></button>;
   };
   const side = (k: string) => {
@@ -59,15 +70,23 @@ export function Lineup() {
   return (
     <div className="split">
       <div className="stack">
+        <div className="row card" style={{ padding: '10px 14px' }}>
+          <label className="row" style={{ gap: 8, fontWeight: 600 }}>Round
+            <select className="input" style={{ width: 'auto' }} value={round} onChange={e => update(() => ({ round: +e.target.value }))}>{Array.from({ length: 24 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select>
+          </label>
+          <span className="sm m grow">{timed ? `Game times set · ${plan.out.length} of your players not playing` : 'Add this round’s game times to plan emergency loopholes'}</span>
+          <button className="btn" onClick={() => setRoundOpen(true)}><CalendarClock size={16} aria-hidden="true" />Game times & who’s out</button>
+        </div>
         <div className="section-h">
-          <div><h2>{c.S.me}</h2><p>Best possible {Math.round(best)} · {empty} empty spot{empty === 1 ? '' : 's'} · tap a player to swap</p></div>
-          <div className="row"><span className="big">{Math.round(total)}</span><button className="btn pri" onClick={() => { update(() => ({ sel: bestSel(c).sel })); toast('Optimised: your best possible lineup'); }}><WandSparkles size={16} aria-hidden="true" />Optimise</button></div>
+          <div><h2>{c.S.me}</h2><p>Best possible {Math.round(best)}{plan.loops.length ? ` with ${plan.loops.length} loophole${plan.loops.length > 1 ? 's' : ''}` : ''} · {empty} empty spot{empty === 1 ? '' : 's'} · tap a player to swap</p></div>
+          <div className="row"><span className="big">{Math.round(total)}</span><button className="btn pri" onClick={() => { update(() => ({ sel: plan.sel, loops: plan.loops })); toast(plan.loops.length ? `Optimised with ${plan.loops.length} loophole${plan.loops.length > 1 ? 's' : ''} planned` : plan.unknown ? 'Optimised. Add game times to plan loopholes.' : 'Optimised: no loophole worth running this round'); }}><WandSparkles size={16} aria-hidden="true" />Optimise</button></div>
         </div>
         {total < best - 0.5 && <p className="tag hot" style={{ alignSelf: 'flex-start', fontSize: 13 }}>{Math.round(best - total)} points below your best. Press Optimise.</p>}
         <div className="oval" role="group" aria-label="Your 22 on the ground">
           {PITCH}
           {ROWS.map(([ks, l], i) => <div key={l + ks[0]} className={'grow-row' + (i === 0 || i === ROWS.length - 1 ? ' edge' : '')}><span className="lbl" aria-hidden="true">{l}</span>{ks.map(chip)}</div>)}
         </div>
+        <LoopCard loops={loops} planned={plan.loops} unknown={plan.unknown} onTimes={() => setRoundOpen(true)} />
       </div>
       <aside className="stack">
         <div className="card"><div className="card-h"><h3>Utility</h3></div><div className="list">{side('UTL0')}</div></div>
@@ -75,14 +94,88 @@ export function Lineup() {
         <div className="card"><div className="card-h"><h3>Bench</h3></div>
           <div className="list">{bench.length ? bench.map(p => (
             <div key={p.id} className="li click" onClick={() => openPlayer(p.id)}>
-              <Face p={p} size="sm" /><div className="grow"><div className="name">{p.name}</div><div className="sub">{p.p} · {p.a}{!c.active(p) ? ' · rookie list' : ''}</div></div><span className="num">{p.proj}</span>
+              <Face p={p} size="sm" /><div className="grow"><div className="name">{p.name}</div><div className="sub">{p.p} · {p.a}{!c.active(p) ? ' · rookie list' : ''}{timed ? ` · ${plays(c, round, p, times) ? times[p.c]?.label : 'not playing'}` : ''}</div></div><span className="num">{p.proj}</span>
             </div>)) : <p className="m sm">Nobody on the bench yet.</p>}</div>
         </div>
         <KeeperCard />
         <p className="note">Rookie-list players can’t be picked until promoted. Open a player to promote him or add a photo.</p>
       </aside>
       <SlotSheet slot={slot} sel={sel} onClose={() => setSlot(null)} />
+      <RoundSheet open={roundOpen} onClose={() => setRoundOpen(false)} />
     </div>
+  );
+}
+
+function LoopCard({ loops, planned, unknown, onTimes }: { loops: Loop[]; planned: Loop[]; unknown: boolean; onTimes: () => void }) {
+  const { c, openPlayer } = useApp();
+  const times = roundTimes(c, c.S.round || 1);
+  if (unknown) return (
+    <div className="card"><h3>Emergency loopholes</h3>
+      <p className="m sm" style={{ margin: '6px 0 10px' }}>Your league lets emergencies cover empty spots. Start an early-game emergency with his spot left empty: if he has a big game you keep it, if not you put your later player in before his game. Add this round’s game times and Optimise plans it for you.</p>
+      <button className="btn" onClick={onTimes}>Add game times</button></div>
+  );
+  const show = loops.length ? loops : planned;
+  if (!show.length) return <div className="card"><h3>Emergency loopholes</h3><p className="m sm" style={{ marginTop: 6 }}>No loophole is worth running this round: none of your early-game bench players has enough upside to beat a later starter.</p></div>;
+  return (
+    <div className="card loopcard">
+      <div className="card-h"><h3>Emergency loopholes{loops.length ? '' : ' (press Optimise to set)'}</h3><p>Rolling lockout assumed. After the early game, check his score against the target.</p></div>
+      {show.map(lp => {
+        const e = c.byId[lp.e], l = c.byId[lp.l], ch = Math.round(beatChance(e.proj, spread(e), lp.t) * 100);
+        return (
+          <div key={lp.slot} className="loop-row">
+            <div className="row" style={{ gap: 8 }}><span className="pos"><i style={{ background: `var(--${lp.pos})` }}>{lp.pos}</i></span><b>+{lp.gain} expected</b><span className="sm m">· beats the target about {ch}% of the time</span></div>
+            <ol>
+              <li>Emergency <button className="lk" onClick={() => openPlayer(e.id)}>{e.name}</button> plays first ({times[e.c]?.label}). Leave the {lp.pos} spot <b>empty</b>.</li>
+              <li>If he scores <b>{Math.round(lp.t)} or more</b>, leave it: his score counts.</li>
+              <li>If not, put <button className="lk" onClick={() => openPlayer(l.id)}>{l.name}</button> (projects {l.proj}, plays {times[l.c]?.label}) into the spot before his game.</li>
+            </ol>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function RoundSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { c } = useApp();
+  const round = c.S.round || 1, man = c.S.fix[round] || {}, fixture = c.fixture[round], times = roundTimes(c, round);
+  const dnp = c.S.dnp[round] || [];
+  const setClub = (cl: string, v: string) => update(s => { const f = { ...(s.fix[round] || {}) }; if (v === '') delete f[cl]; else f[cl] = +v; return { fix: { ...s.fix, [round]: f } }; });
+  const toggleOut = (id: string) => update(s => { const d = s.dnp[round] || []; return { dnp: { ...s.dnp, [round]: d.includes(id) ? d.filter(x => x !== id) : [...d, id] } }; });
+  const mine = c.roster(c.S.me).filter(c.active).sort((a, b) => b.proj - a.proj);
+  const usingFixture = !!fixture?.length, tbc = usingFixture && fixture.every(g => !g[2]);
+  return (
+    <Sheet open={open} onClose={onClose} title={`Round ${round}: game times and who’s out`}>
+      <h2>Round {round}</h2>
+      <section style={{ margin: '16px 0' }}>
+        <h4 style={{ marginBottom: 6 }}>Who’s out this round</h4>
+        <p className="note" style={{ marginBottom: 8 }}>Tick anyone not named or injured. Players on a bye drop out automatically.</p>
+        <div className="list">{mine.map(p => { const bye = times[p.c]?.k === BYE; return (
+          <label key={p.id} className="li" style={{ cursor: 'pointer' }}>
+            <input type="checkbox" checked={dnp.includes(p.id) || bye} disabled={bye} onChange={() => toggleOut(p.id)} />
+            <span className="grow"><span className="name">{p.name}</span> <span className="sm m">{p.c} · {p.p}</span></span>
+            <span className="sm m">{bye ? 'Bye' : times[p.c]?.label}</span>
+          </label>); })}</div>
+      </section>
+      <section>
+        <h4 style={{ marginBottom: 6 }}>Game times</h4>
+        {usingFixture ? <p className="note" style={{ marginBottom: 8 }}>{tbc ? 'The fixture has this round’s matchups and byes, but times aren’t out yet. Set them here once they’re announced: only the order matters.' : 'From the 2027 fixture. Change any club to override it.'}</p>
+          : <p className="note" style={{ marginBottom: 8 }}>Pick when each club plays. Only the order matters, so the loophole planner knows who plays first.</p>}
+        <div className="grid g2" style={{ gap: 8 }}>
+          {CLUBS.map(cl => (
+            <label key={cl} className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
+              <b style={{ width: 44 }}>{cl}</b>
+              <select className="input" value={man[cl] ?? ''} onChange={e => setClub(cl, e.target.value)}>
+                <option value="">{usingFixture ? times[cl]?.label : 'Not set'}</option>
+                {GAME_SLOTS.map((g, i) => <option key={g} value={i}>{g}</option>)}
+                <option value={BYE}>Bye</option>
+              </select>
+            </label>
+          ))}
+        </div>
+        {Object.keys(man).length > 0 && <button className="btn small" style={{ marginTop: 10 }} onClick={() => update(s => { const f = { ...s.fix }; delete f[round]; return { fix: f }; })}>Clear my changes for this round</button>}
+      </section>
+    </Sheet>
   );
 }
 
@@ -97,7 +190,7 @@ function SlotSheet({ slot, sel, onClose }: { slot: string | null; sel: Record<st
     if (from) delete next[from];
     if (id) next[slot] = id; else delete next[slot];
     if (from && prev && canPlay(c.byId[prev], from)) next[from] = prev;
-    update(() => ({ sel: next }));
+    update(s => ({ sel: next, loops: (s.loops || []).filter(l => l.slot !== slot && 'E-' + l.pos !== slot && l.e !== id) }));
     onClose();
   };
   return (

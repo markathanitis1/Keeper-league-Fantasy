@@ -69,6 +69,10 @@ export interface State {
   theme: 'dark' | 'light' | 'system';
   fav: string[];
   cmp: string[];
+  round: number;
+  fix: Record<string, Record<string, number>>;
+  dnp: Record<string, string[]>;
+  loops: Loop[];
   seeded?: number;
   t: number;
 }
@@ -77,7 +81,10 @@ export interface Import { t: number; name?: string; rows?: unknown[]; gone?: 1 }
 export type ImportKind = 'league' | 'cba' | 'ki';
 export type Imports = Partial<Record<ImportKind, Import>>;
 
-export interface LeagueFile { players: RawPlayer[]; order: string[]; coach: Record<string, string> }
+export interface LeagueFile { players: RawPlayer[]; order: string[]; coach: Record<string, string>; fixture?: Record<string, [string, string, string, string?][]> }
+
+/** A planned emergency loophole: leave a starting spot empty so an early-game emergency covers it. */
+export interface Loop { slot: string; pos: Pos; e: string; l: string; t: number; gain: number; round: number }
 
 export interface Lineup {
   on: Record<Line, Player[]>;

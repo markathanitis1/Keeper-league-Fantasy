@@ -24,6 +24,7 @@ export interface Ctx {
   clockTeam: (override?: string) => string;
   nextMine: () => number | null;
   age: (list: Player[]) => number;
+  fixture: NonNullable<LeagueFile['fixture']>;
 }
 
 export function buildCtx(S: State, league: LeagueFile, imp: Imports): Ctx {
@@ -66,5 +67,5 @@ export function buildCtx(S: State, league: LeagueFile, imp: Imports): Ctx {
     return null;
   };
   const age = (l: Player[]) => l.reduce((s, p) => s + p.a, 0) / (l.length || 1);
-  return { S, P, byId, TEAMS, coach, importStat: stat, owner, active, roster, prim, rookie, spots, picksLeft, myPicks, avail, lineup, teamLineup, tn, clockTeam, nextMine, age };
+  return { fixture: league.fixture || {}, S, P, byId, TEAMS, coach, importStat: stat, owner, active, roster, prim, rookie, spots, picksLeft, myPicks, avail, lineup, teamLineup, tn, clockTeam, nextMine, age };
 }

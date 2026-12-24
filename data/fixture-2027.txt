@@ -1,0 +1,309 @@
+# 2027 AFL fixture, transcribed from the AFL's published season PDF.
+# Format: R<round>, then "<day> <date>" lines, then "Home | Away | tag" lines (N night, T twilight).
+# Rounds with no dates yet list matchups only (times TBC).
+R1
+Wed 2027-03-17
+Sydney | Geelong | N
+Thu 2027-03-18
+Fremantle | Western Bulldogs | T
+Fri 2027-03-19
+Hawthorn | Brisbane | N
+Sat 2027-03-20
+Richmond | Carlton |
+Adelaide | GWS |
+St Kilda | Collingwood | N
+Sun 2027-03-21
+North Melbourne | Port Adelaide |
+Melbourne | Essendon |
+West Coast | Gold Coast |
+R2
+Thu 2027-03-25
+Brisbane | Collingwood | N
+Fri 2027-03-26
+North Melbourne | Carlton |
+Fremantle | Adelaide | T
+Sat 2027-03-27
+GWS | West Coast |
+Gold Coast | Richmond | T
+Port Adelaide | Melbourne | N
+Sun 2027-03-28
+Essendon | Sydney |
+Western Bulldogs | St Kilda | N
+Mon 2027-03-29
+Geelong | Hawthorn |
+R3
+Thu 2027-04-01
+Collingwood | Fremantle | N
+Fri 2027-04-02
+Sydney | GWS | N
+Carlton | Brisbane | N
+Sat 2027-04-03
+St Kilda | Melbourne |
+Adelaide | Western Bulldogs |
+Hawthorn | Essendon | N
+Sun 2027-04-04
+Geelong | Richmond |
+Gold Coast | North Melbourne |
+West Coast | Port Adelaide | T
+R4
+Thu 2027-04-08
+Adelaide | Brisbane | N
+Fri 2027-04-09
+Sydney | Collingwood | N
+Sat 2027-04-10
+Gold Coast | GWS |
+Carlton | Melbourne |
+Richmond | West Coast | T
+Fremantle | Hawthorn | N
+Sun 2027-04-11
+Essendon | North Melbourne |
+St Kilda | Geelong |
+Port Adelaide | Western Bulldogs | N
+R5
+Thu 2027-04-15
+Carlton | Collingwood | N
+Fri 2027-04-16
+Melbourne | Sydney | N
+Fremantle | West Coast | N
+Sat 2027-04-17
+Adelaide | Gold Coast |
+Richmond | North Melbourne | T
+Western Bulldogs | Hawthorn | N
+Sun 2027-04-18
+Essendon | Geelong |
+St Kilda | Port Adelaide |
+Brisbane | GWS | N
+R6
+Thu 2027-04-22
+Gold Coast | Hawthorn | N
+Fri 2027-04-23
+Sydney | Adelaide | N
+Sat 2027-04-24
+Brisbane | West Coast |
+Geelong | North Melbourne | T
+Melbourne | Richmond | N
+Port Adelaide | Carlton | N
+Sun 2027-04-25
+GWS | Western Bulldogs |
+Collingwood | Essendon |
+Fremantle | St Kilda | N
+R7
+Thu 2027-04-29
+Brisbane | Sydney | N
+Fri 2027-04-30
+Hawthorn | Carlton | N
+Sat 2027-05-01
+Melbourne | Adelaide |
+Essendon | Fremantle | T
+GWS | Geelong | T
+West Coast | Collingwood | T
+Sun 2027-05-02
+Western Bulldogs | Gold Coast |
+Richmond | Port Adelaide |
+North Melbourne | St Kilda | N
+R8
+Thu 2027-05-06
+Carlton | Geelong | N
+Fri 2027-05-07
+Collingwood | Western Bulldogs | N
+Port Adelaide | Adelaide | N
+Sat 2027-05-08
+Gold Coast | Essendon |
+St Kilda | Richmond | T
+Sydney | North Melbourne | N
+Sun 2027-05-09
+Hawthorn | GWS |
+Melbourne | West Coast |
+Fremantle | Brisbane | T
+R9
+Thu 2027-05-13
+Adelaide | Geelong | N
+Fri 2027-05-14
+Richmond | Essendon | N
+Sat 2027-05-15
+GWS | Fremantle |
+Melbourne | Gold Coast |
+West Coast | Sydney |
+Hawthorn | Port Adelaide | N
+Sun 2027-05-16
+Brisbane | St Kilda |
+Carlton | Western Bulldogs |
+North Melbourne | Collingwood | N
+R10
+Thu 2027-05-20
+Fremantle | Melbourne | N
+Fri 2027-05-21
+Sydney | Hawthorn | N
+Sat 2027-05-22
+Port Adelaide | Brisbane |
+Geelong | West Coast | T
+Western Bulldogs | North Melbourne | T
+Collingwood | Richmond | N
+Sun 2027-05-23
+St Kilda | GWS |
+Essendon | Adelaide |
+Gold Coast | Carlton | T
+R11
+Thu 2027-05-27
+Western Bulldogs | Sydney | N
+Fri 2027-05-28
+Geelong | Melbourne | N
+Sat 2027-05-29
+Hawthorn | St Kilda |
+GWS | Essendon | T
+Port Adelaide | Collingwood | N
+Sun 2027-05-30
+North Melbourne | West Coast |
+Carlton | Fremantle | N
+R12
+Thu 2027-06-03
+Western Bulldogs | Melbourne | N
+Fri 2027-06-04
+Collingwood | Hawthorn | N
+Sat 2027-06-05
+Richmond | Adelaide |
+Brisbane | Gold Coast | T
+North Melbourne | Fremantle | T
+Sun 2027-06-06
+Essendon | St Kilda |
+West Coast | Carlton | N
+R13
+Thu 2027-06-10
+Adelaide | Hawthorn | N
+Fri 2027-06-11
+Geelong | Brisbane | N
+Sat 2027-06-12
+Gold Coast | Port Adelaide |
+Richmond | GWS | T
+West Coast | Western Bulldogs | T
+Sun 2027-06-13
+Sydney | St Kilda |
+Carlton | Essendon | N
+Mon 2027-06-14
+Melbourne | Collingwood |
+R14
+Thu 2027-06-17
+Hawthorn | Fremantle | N
+Fri 2027-06-18
+Western Bulldogs | Geelong | N
+Sat 2027-06-19
+Port Adelaide | Sydney |
+Brisbane | Richmond | T
+Essendon | North Melbourne | N
+Sun 2027-06-20
+Adelaide | Melbourne |
+GWS | Gold Coast | T
+R15
+Thu 2027-06-24
+Fremantle | Geelong | N
+Fri 2027-06-25
+Sydney | Brisbane | N
+Sat 2027-06-26
+Richmond | West Coast |
+Adelaide | North Melbourne | T
+Gold Coast | Collingwood | N
+Sun 2027-06-27
+St Kilda | Carlton |
+GWS | Port Adelaide | T
+R16
+Thu 2027-07-01
+Brisbane | Fremantle | N
+Fri 2027-07-02
+Sydney | Melbourne | N
+West Coast | Adelaide | N
+Sat 2027-07-03
+Port Adelaide | Hawthorn |
+Geelong | Gold Coast | T
+Collingwood | GWS | T
+Carlton | North Melbourne | N
+Sun 2027-07-04
+Essendon | Richmond |
+St Kilda | Western Bulldogs | T
+R17
+TBC
+Adelaide | St Kilda |
+Collingwood | Brisbane |
+Fremantle | Richmond |
+Gold Coast | Western Bulldogs |
+GWS | Carlton |
+Hawthorn | Geelong |
+Melbourne | Port Adelaide |
+North Melbourne | Sydney |
+West Coast | Essendon |
+R18
+TBC
+Brisbane | North Melbourne |
+Carlton | Melbourne |
+Collingwood | Geelong |
+Essendon | GWS |
+Hawthorn | Gold Coast |
+Port Adelaide | Fremantle |
+Richmond | St Kilda |
+Sydney | West Coast |
+Western Bulldogs | Adelaide |
+R19
+TBC
+Adelaide | Port Adelaide |
+Essendon | Collingwood |
+Geelong | Carlton |
+Gold Coast | St Kilda |
+GWS | Melbourne |
+North Melbourne | Hawthorn |
+Richmond | Sydney |
+West Coast | Fremantle |
+Western Bulldogs | Brisbane |
+R20
+TBC
+Brisbane | Essendon |
+Carlton | Adelaide |
+Fremantle | Collingwood |
+Melbourne | Hawthorn |
+North Melbourne | Richmond |
+Port Adelaide | West Coast |
+St Kilda | Geelong |
+Sydney | Gold Coast |
+Western Bulldogs | GWS |
+R21
+TBC
+Adelaide | Richmond |
+Collingwood | Carlton |
+Essendon | Western Bulldogs |
+Geelong | Port Adelaide |
+Gold Coast | Fremantle |
+GWS | North Melbourne |
+Hawthorn | Sydney |
+St Kilda | Brisbane |
+West Coast | Melbourne |
+R22
+TBC
+Brisbane | Geelong |
+Collingwood | Adelaide |
+Fremantle | GWS |
+Melbourne | Western Bulldogs |
+North Melbourne | Gold Coast |
+Port Adelaide | Essendon |
+Richmond | Hawthorn |
+St Kilda | West Coast |
+Sydney | Carlton |
+R23
+TBC
+Adelaide | Fremantle |
+Carlton | Port Adelaide |
+Collingwood | St Kilda |
+Geelong | Essendon |
+Gold Coast | Brisbane |
+GWS | Sydney |
+North Melbourne | Melbourne |
+West Coast | Hawthorn |
+Western Bulldogs | Richmond |
+R24
+TBC
+Carlton | GWS |
+Essendon | West Coast |
+Fremantle | Sydney |
+Geelong | Adelaide |
+Hawthorn | Western Bulldogs |
+Melbourne | Brisbane |
+Port Adelaide | Gold Coast |
+Richmond | Collingwood |
+St Kilda | North Melbourne |
