@@ -13,9 +13,30 @@ A draft and keeper helper for **The Sippy Cup**, a 12-team AFL Fantasy keeper le
 
 ## League rules
 
-- AFL Fantasy scoring.
-- 22 on field: 6 DEF, 8 MID, 1 RUC, 6 FWD, 1 UTL. Plus 4 emergencies (one per position) and 6 bench.
-- 32-player primary list plus 1 rookie-list spot.
+From the league app's settings screens (sent Dec 2026):
+
+- **Scoring:** standard AFL Fantasy points. Kick 3, handball 2, mark 3, hitout 1, tackle 4, free for 1, free against −3, goal 6, behind 1. **No captains.**
+  - TOG threshold 25%: a player under 25% time on ground is treated as not playing.
+  - **Emergency loopholing on:** emergencies can cover empty lineup slots.
+- **Lineup:** 22 on field (6 DEF, 8 MID, 1 RUC, 6 FWD, 1 UTL). 4 emergencies (one each DEF/MID/RUC/FWD, none for UTL).
+- **Squad size: unresolved conflict.**
+  - The app's settings say **30 players per team** (22 starters, 4 emergencies, 4 bench).
+  - Mark earlier said 32, with 6 bench: 16 keepers + 16 drafted.
+  - The site currently uses `LIST = 32` in `src/engine/types.ts`. Confirm with Mark before changing it.
+- **Lists:** no injury list, no veteran list, no key positions, no custom positions.
+- **Keepers: minimum 10, maximum 17 each year.** Only a player who'd make your 17 keepers carries value past this season.
+- **Pick trading** is enabled (future picks tradeable until 2027).
+- **Positions:**
+  - 13 recommended extra DPPs added.
+  - **Triple-position players allowed.**
+  - In-season changes on the industry schedule, every 6 weeks (treated as after rounds 5, 11 and 17).
+- **Transactions:**
+  - Drops allowed; unlimited acquisitions (season and week).
+  - Moves process at 5:00pm AEDT.
+  - Trades are reviewed by the commissioner, with a 1-day duration. **Trade deadline: 11 July 2027, 11:59pm.**
+  - Waivers: rolling list, 1-day duration, no weekly reset, waivers apply on lockout, no waivers post-season.
+- **Finals:** to be set once the draft is complete.
+- **Award:** The Sippy Cup Medal (3 votes, weighted voting).
   - Rookie-list eligibility: 2 seasons or fewer and 25 career games or fewer.
   - A rookie-list player must be promoted before he can play.
 - Byes: best 14 of 22 count.
