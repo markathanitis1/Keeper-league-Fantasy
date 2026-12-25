@@ -4,7 +4,7 @@ Read this first in any new session. It holds everything agreed with Mark (the ow
 
 ## What this is
 
-A draft and keeper helper for **The Sippy Cup**, a 12-team AFL Fantasy keeper league. Mark coaches **"Howes it going"**.
+A draft and keeper helper for **The Sippy Cup**, a 12-team AFL Fantasy keeper league. Mark coaches **"Hugo Boss"** (renamed from "Howes it going" in Dec 2026; `RENAMED` in `src/engine/types.ts` maps the old name in saved data, backups and league CSV uploads to the new one, and `league.json`/`data/order192.json` use the new name).
 
 - Live site: https://markathanitis1.github.io/Keeper-league-Fantasy/
 - Repo: `markathanitis1/Keeper-league-Fantasy` (public, at Mark's choice; he's fine with everything in it being visible).

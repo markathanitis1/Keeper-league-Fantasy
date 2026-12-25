@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import type { Gut, Import, ImportKind, Imports, LeagueFile, State } from './engine/types';
+import { RENAMED } from './engine/types';
 
 const KEY = 'hq-state-v1', IKEY = 'hq-imports-v1';
 
 export const defaults = (): State => ({
-  v: 1, me: 'Howes it going', mode: 'lean', site: 50, wv: 35, we: 25, wc: 15, wk: 25, stab: 60,
+  v: 1, me: 'Hugo Boss', mode: 'lean', site: 50, wv: 35, we: 25, wc: 15, wk: 25, stab: 60,
   draft: [], own: {}, order: [], snake: true, out: [], inn: [], hist: [],
   flag: {}, promo: {}, sel: {}, gut: {}, theme: 'dark', fav: [], cmp: [], round: 1, fix: {}, dnp: {}, loops: [], t: 0
 });
@@ -54,10 +55,22 @@ export function setImport(k: ImportKind, v: Import) {
   commit();
 }
 
+function renameIn<T>(x: T): T {
+  let s = JSON.stringify(x);
+  for (const [a, b] of Object.entries(RENAMED)) s = s.split(JSON.stringify(a)).join(JSON.stringify(b)).split(JSON.stringify(JSON.stringify(a)).slice(1, -1)).join(JSON.stringify(JSON.stringify(b)).slice(1, -1));
+  return JSON.parse(s) as T;
+}
+function migrateNames() {
+  state = renameIn(state);
+  const im = renameIn(imports);
+  if (JSON.stringify(im) !== JSON.stringify(imports)) { imports = im; try { localStorage.setItem(IKEY, JSON.stringify(imports)); } catch { /* ignore */ } }
+}
+
 export async function loadLeague() {
   const r = await fetch('./league.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('Couldn’t load the player data.');
   league = (await r.json()) as LeagueFile;
+  migrateNames();
   if (!state.orderSet) state = { ...state, order: league.order };
   seed();
   persist();
@@ -105,6 +118,7 @@ export function restore(text: string) {
   if (!s) throw new Error('That isn’t a backup from this app.');
   state = Object.assign(defaults(), s, { seeded: 1, t: Date.now() });
   if (d.imports) { imports = d.imports; try { localStorage.setItem(IKEY, JSON.stringify(imports)); } catch { /* ignore */ } }
+  migrateNames();
   persist();
   commit();
 }

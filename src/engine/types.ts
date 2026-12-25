@@ -107,3 +107,7 @@ export interface Lineup {
   open: Record<Line, number>;
   total: number;
 }
+
+/** Team renames: Mark's team went from "Howes it going" to "Hugo Boss" (Dec 2026). Old names in saved data and uploads map to the new one. */
+export const RENAMED: Record<string, string> = { 'Howes it going': 'Hugo Boss' };
+export const teamName = (t: string) => RENAMED[t] ?? t;

@@ -1,3 +1,4 @@
+import { teamName } from './types';
 import type { ImportKind, Imports, RawPlayer } from './types';
 
 const CLUB: Record<string, string> = {
@@ -52,7 +53,7 @@ export function readCSV(text: string): { k: ImportKind; rows: LeagueRow[] | Roun
     return {
       k: 'league',
       rows: rows.slice(1).filter(r => g(r, 'name')).map(r => {
-        const o: LeagueRow = { n: g(r, 'name').trim(), c: cl(g(r, 'team')), p: g(r, 'position').trim(), o: /free agent/i.test(g(r, 'owner')) ? '' : g(r, 'owner').trim() };
+        const o: LeagueRow = { n: g(r, 'name').trim(), c: cl(g(r, 'team')), p: g(r, 'position').trim(), o: /free agent/i.test(g(r, 'owner')) ? '' : teamName(g(r, 'owner').trim()) };
         cols.forEach(([k, n]) => { if (ix(n) >= 0) { const v = num(g(r, n)); if (v != null) (o as Record<string, unknown>)[k] = v; } });
         return o;
       })
