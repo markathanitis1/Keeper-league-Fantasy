@@ -430,3 +430,22 @@ svg.win .lab { fill: var(--ink); font: 700 13px var(--font); }
 .loopcard ol b { color: var(--ink); }
 .lk { all: unset; cursor: pointer; color: var(--ink); font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; }
 .lk:focus-visible { outline: 2px solid var(--info); }
+
+.plist { max-height: 72vh; }
+.plist td, .plist th { white-space: nowrap; }
+.plist .stick { position: sticky; left: 0; z-index: 1; background: var(--card); min-width: 200px; }
+.plist th.stick { z-index: 3; background: var(--card2); }
+.plist tr.mine td.stick { background: linear-gradient(var(--hi-bg), var(--hi-bg)), var(--card); }
+.plist .name { font-weight: 600; }
+.plist .hi { color: var(--hi); font-weight: 600; }
+@media (max-width: 600px) { .plist .stick { min-width: 160px; max-width: 170px; } .plist .stick .name { white-space: normal; } }
+
+.pcards { display: flex; flex-direction: column; gap: 10px; }
+.pc-row { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
+.pc-row.mine { border-color: var(--hi); }
+.pc-row .name { font-weight: 700; }
+.pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin: 0; }
+.pc-stats div { background: var(--bg2); border-radius: 8px; padding: 5px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+.pc-stats dt { font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; }
+.pc-stats dd { margin: 0; font-family: var(--disp); font-size: 16px; font-variant-numeric: tabular-nums; }
+.pc-row > .tag { align-self: flex-start; }

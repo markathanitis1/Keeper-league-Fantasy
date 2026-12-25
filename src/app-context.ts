@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { Ctx } from './engine/league';
 
-export type Route = 'draft' | 'shortlist' | 'compare' | 'predict' | 'lineup' | 'trades' | 'teams' | 'market' | 'settings';
+export type Route = 'players' | 'draft' | 'shortlist' | 'compare' | 'predict' | 'lineup' | 'trades' | 'teams' | 'market' | 'settings';
 
 export interface AppApi {
   c: Ctx;
