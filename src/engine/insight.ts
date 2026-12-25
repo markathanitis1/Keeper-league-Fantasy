@@ -123,7 +123,7 @@ export function myPickPlan(c: Ctx): MyPick[] {
 }
 
 /* ---------- team windows ---------- */
-export interface Window { t: string; y: number[]; age: number; age22: number; line: Record<Line, number> }
+export interface Window { t: string; y: number[]; age: number; age22: number; u23: number; o29: number; line: Record<Line, number> }
 const winCache = new WeakMap<Ctx, Window[]>();
 export function windows(c: Ctx): Window[] {
   const hit = winCache.get(c);
@@ -135,7 +135,8 @@ export function windows(c: Ctx): Window[] {
     const lu = c.lineup(list), on = LINES.flatMap(x => lu.on[x]);
     const line = {} as Record<Line, number>;
     LINES.forEach(x => (line[x] = lu.on[x].reduce((s, p) => s + p.proj, 0)));
-    return { t, y: y.map(r1), age: r1(c.age(list)), age22: r1(c.age(on)), line };
+    const act = list.filter(p => c.active(p));
+    return { t, y: y.map(r1), age: r1(c.age(act)), age22: r1(c.age(on)), u23: act.filter(p => p.a <= 23).length, o29: act.filter(p => p.a >= 29).length, line };
   });
   winCache.set(c, res);
   return res;

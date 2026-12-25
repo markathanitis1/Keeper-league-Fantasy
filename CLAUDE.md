@@ -110,7 +110,8 @@ Original source files are not in the repo (it is public); ask Mark to re-send th
   - A geometric blend of KV rank (35), expert (25, default 450), community (15, default 800) and personal (25, chosen by mode).
   - Then forward ×0.9 and dual-position ×0.93.
   - "Board rank" in the UI is the rank among players still available.
-- **Stability** (`steadiness` in model.ts): risk 0–1 from 2026 games (<15), swing from 2025 (drops full, rises half), last-5 drop, centre-bounce fall, TOG <72; draftees 0.25. Draft score × (1 + stab/100 · 0.6 · risk). Tags: "Up and down" (risk ≥ 0.5, has played), "Steady" (≤ 0.12, 18+ games).
+- **Stability** (`steadiness` in model.ts): risk 0–1 from 2026 games (<15), swing from 2025 (drops full, rises half), last-5 drop, centre-bounce fall, TOG <72; rookies under 20 career games 0.45 (proj < 70), 0.25 (70–78), 0.1 (78+), since Mark won't chase a rookie unless his average is really good. Draft score × (1 + stab/100 · 0.6 · risk). Tags: "Up and down" (risk ≥ 0.5, has played), "Steady" (≤ 0.12, 18+ games).
+- **Breakouts** (`breakout`, `isBreakout`): 3rd–4th season, 15+ career games, age ≤ 25. Signs: up on 2025, second half > first, hot recent form, centre bounces or kick-ins up, site projects above his average. Tagged and filterable (Draft board → "Breakouts (3rd–4th year)") when score ≥ 30 and proj ≥ 55. Board also has a "Steady scorers" filter.
 - **Lineups:** exact min-cost-flow solver (`solve`), with tie-breaks that put dual-position players at FWD first.
 - **Mock draft** (`analysis.ts` → `simulate`): each team takes the best available, adjusted for open spots, list age and gut calls. Teams with full lists pass.
 - **Insight** (`insight.ts`):
@@ -128,13 +129,14 @@ Run `npm run build`, then `npx vite preview`. Check with Playwright at 390px and
 - no page errors
 - Mark's best 22 = **1404** (pre-draft); with 30-player squads Mark has 22 picks for 14 spots (8 spare)
 - top recommendations: Walker, Drever, Mellody, Hall-Kahan
-- the mock has Mark taking **Curtis, Tim Kelly, Watson** at picks 10–12 (all Dec 2026 calls, stability 60%)
+- the mock has Mark taking **Tim Kelly, Watson, Lachie Schultz** at picks 10–12 (Curtis goes at 9; all Dec 2026 calls, stability 60%, rookie rule)
 - Pedlar projects **68**, Mills projects 0
 
 These change once real picks or new data go in; update this list when they do.
 
 ## Code map
 
+- Teams page has an **Average age table** (now and after the predicted draft, with 23-and-under and 29-and-over counts).
 - `src/App.tsx`: shell, hash routes (`#/draft`, `#/shortlist`, `#/predict`, `#/lineup`, `#/trades`, `#/compare`, `#/teams`, `#/market`, `#/settings`). Desktop sidebar; phone bottom tabs (Draft, Shortlist, Predict, Lineup, More).
 - `src/store.ts`: state, localStorage, undo, seed, backup and restore.
 - `src/engine/*`: types, model, imports, league context (`buildCtx`), analysis, insight, ground.

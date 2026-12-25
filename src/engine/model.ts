@@ -20,7 +20,7 @@ export function toPlayers(raw: RawPlayer[]): Player[] {
     id: x.id ?? x.n + '|' + x.c,
     name: x.n,
     pos: String(x.p).split('/') as Player['pos'],
-    my: 0, proj: 0, y: [0, 0, 0], kv: 0, rv: 0, kr: null, score: 0, dr: 0, risk: 0, riskWhy: [],
+    my: 0, proj: 0, y: [0, 0, 0], kv: 0, rv: 0, kr: null, score: 0, dr: 0, risk: 0, riskWhy: [], brk: 0, brkWhy: [],
     early: 0, out: false, rl: false, cbaUp: false, kiUp: false, sleeper: false, hype: false
   }));
 }
@@ -51,7 +51,8 @@ export function ourParts(p: Player): Parts {
 export function steadiness(p: Player): { risk: number; why: string[] } {
   const why: string[] = []; let r = 0;
   const g = p.g ?? 0, cg = p.cg ?? 0;
-  if (!cg) { r += 0.25; why.push('draftee: no AFL games yet'); }
+  // Rookies (under 20 career games) carry risk unless their scoring is already strong.
+  if (cg < 20) { r += p.proj >= 78 ? 0.1 : p.proj >= 70 ? 0.25 : 0.45; why.push(!cg ? 'draftee: no AFL games yet' : `only ${cg} career games`); }
   else if (g < 15) { r += ((15 - g) / 15) * 0.4; why.push(`only ${g} games in 2026`); }
   // A drop from 2025 counts in full; a rise counts half (could be a new role that sticks).
   if (p.av && p.a25) { const d = p.av - p.a25; if (Math.abs(d) >= 6) why.push(`averaged ${p.a25} in 2025, ${p.av} in 2026`); r += Math.min(0.35, Math.abs(d) / 50) * (d > 0 ? 0.5 : 1); }
@@ -60,6 +61,26 @@ export function steadiness(p: Player): { risk: number; why: string[] } {
   if (p.tog != null && p.tog < 72 && cg) { r += 0.1; why.push(`low time on ground (${p.tog}%)`); }
   return { risk: Math.round(Math.min(1, r) * 100) / 100, why };
 }
+
+/** Breakout signs for players in their 3rd or 4th season: scoring rising on 2025, a stronger second half,
+ *  hot recent form, a growing role (centre bounces or kick-ins), and a site projection above his average. */
+export function breakout(p: Player): { score: number; why: string[] } {
+  const s = p.s ?? 0, cg = p.cg ?? 0;
+  if (!(s >= 3 && s <= 4) || cg < 15 || p.a > 25 || !p.av) return { score: 0, why: [] };
+  const why: string[] = []; let k = 0;
+  if (p.a25 && p.av - p.a25 >= 5) { k += Math.min(30, (p.av - p.a25) * 1.5); why.push(`up from ${p.a25} in 2025 to ${p.av}`); }
+  if (p.h1 && p.h2 && p.h2 - p.h1 >= 4) { k += Math.min(20, (p.h2 - p.h1) * 1.5); why.push(`second half ${p.h2} vs first half ${p.h1}`); }
+  const hot = Math.max(p.l5 ?? 0, p.l10 ?? 0);
+  if (hot - p.av >= 4) { k += Math.min(15, (hot - p.av) * 1.5); why.push(`recent form ${hot}, above his ${p.av} average`); }
+  if (p.cbaUp || (p.cba != null && p.cba6 != null && p.cba6 - p.cba >= 8)) { k += 20; why.push(`centre bounces up to ${p.cba6}%`); }
+  if (p.kiUp) { k += 15; why.push(`kick-ins up to ${p.ki6} a game`); }
+  if (p.pj - p.av >= 4) { k += 10; why.push(`league site projects ${p.pj}`); }
+  if ((p.g ?? 0) >= 15) k += 5;
+  return { score: Math.round(Math.min(100, k)), why };
+}
+
+/** Worth flagging: clear breakout signs and already scoring enough to matter. */
+export const isBreakout = (p: Player) => p.brk >= 30 && p.proj >= 55;
 
 /** Projections, keeper value and draft score for every player. Mutates the players. */
 export function model(P: Player[], S: State) {
@@ -99,6 +120,7 @@ export function model(P: Player[], S: State) {
     if (p.pos.includes('FWD')) p.score *= 0.9;
     if (p.pos.length > 1) p.score *= 0.93;
     const st = steadiness(p); p.risk = st.risk; p.riskWhy = st.why;
+    const bk = breakout(p); p.brk = S.gut[p.id]?.temp ? 0 : bk.score; p.brkWhy = bk.why;
     if (S.gut[p.id]?.temp) { p.risk = Math.min(1, p.risk + 0.3); p.riskWhy = ['your call: his late role or form spike won’t last', ...p.riskWhy]; }
     // Stability preference: up-and-down players slide down the board (up to +60% on score at 100%).
     p.score *= 1 + ((S.stab ?? 0) / 100) * 0.6 * p.risk;

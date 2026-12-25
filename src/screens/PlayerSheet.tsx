@@ -68,6 +68,8 @@ function Body({ id, onClose }: { id: string; onClose: () => void }) {
           <div className="row" style={{ justifyContent: 'space-between' }}><h4>Likely 2027 range</h4><span className={'tag ' + (rg.label === 'Safe' ? 'ok' : rg.label === 'Steady' ? 'info' : rg.label === 'Volatile' ? 'gold' : 'hot')}>{rg.label}</span></div>
           <RangeBar p={p} r={rg} />
           <p className="note">{rg.why} An estimate from how much his scores have moved, his games and his age.</p>
+          {p.brk > 0 && <><div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}><h4>Breakout signs (year {p.s})</h4><span className={'tag ' + (p.brk >= 30 ? 'info' : '')}>{p.brk >= 30 ? 'Breakout' : 'Some signs'} · {p.brk}/100</span></div>
+          <p className="note">{p.brkWhy.length ? p.brkWhy[0][0].toUpperCase() + p.brkWhy.join('; ').slice(1) + '.' : 'No clear signs yet.'}</p></>}
           <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}><h4>Stability</h4><span className={'tag ' + (p.risk >= 0.5 ? 'hot' : p.risk >= 0.25 ? 'gold' : 'ok')}>{!(p.cg ?? 0) ? 'Unknown' : p.risk >= 0.5 ? 'Up and down' : p.risk >= 0.25 ? 'Some risk' : 'Steady'}</span></div>
           <p className="note">{p.riskWhy.length ? p.riskWhy[0][0].toUpperCase() + p.riskWhy.join('; ').slice(1) + '.' : 'Played most games with steady scoring and role.'}{c.S.stab ? ` Your stability setting (${c.S.stab}%) moves him ${p.risk > 0.05 ? 'down' : 'nowhere'} on the board.` : ''}</p>
         </div>

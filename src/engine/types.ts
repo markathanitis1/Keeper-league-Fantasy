@@ -43,6 +43,8 @@ export interface Player extends RawPlayer {
   sleeper: boolean;
   risk: number;     // 0 steady to 1 up and down (games, year swing, form drop, role change)
   riskWhy: string[];
+  brk: number;      // breakout signal 0-100 for players in their 3rd or 4th season (0 if not eligible)
+  brkWhy: string[];
   hype: boolean;
 }
 

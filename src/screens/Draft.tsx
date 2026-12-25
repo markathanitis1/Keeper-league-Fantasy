@@ -1,3 +1,4 @@
+import { isBreakout } from '../engine/model';
 import { useMemo, useState } from 'react';
 import { Search, SkipForward } from 'lucide-react';
 import { useApp } from '../app-context';
@@ -117,14 +118,14 @@ function Board({ onDraft, canDraft }: { onDraft: (p: Player) => void; canDraft: 
   const [q, setQ] = useState('');
   const [pos, setPos] = useState<PosF>('ALL');
   const [sort, setSort] = useState<Sort>('dr');
-  const [only, setOnly] = useState<'all' | 'fav' | 'draftees' | 'rl' | 'young' | 'gone'>('all');
+  const [only, setOnly] = useState<'all' | 'fav' | 'draftees' | 'rl' | 'young' | 'gone' | 'brk' | 'steady'>('all');
   const [view, setView] = useState<'list' | 'cards'>(() => (matchMedia('(max-width: 760px)').matches ? 'cards' : 'list'));
   const { gone: goneSet } = useMemo(() => goneBeforeMine(c), [c]);
   const ar = useMemo(() => { const m: Record<string, number> = {}; [...c.avail()].sort((a, b) => a.score - b.score).forEach((p, i) => (m[p.id] = i + 1)); return m; }, [c]);
   const draftedIds = useMemo(() => new Set(c.S.draft.map(d => d.id)), [c]);
   const key: Record<Sort, (p: Player) => number> = { dr: p => p.dr, proj: p => -p.proj, kv: p => -p.kv, er: p => p.er ?? 999, cr: p => p.cr ?? 999, kr: p => p.kr ?? 999, a: p => p.a };
   const ql = q.trim().toLowerCase();
-  const rows = c.P.filter(p => (only === 'gone' ? draftedIds.has(p.id) : !c.owner(p)) && (pos === 'ALL' || p.pos.includes(pos)) && (only !== 'fav' || c.S.fav.includes(p.id)) && (only !== 'draftees' || p.dp) && (only !== 'rl' || p.rl) && (only !== 'young' || p.a <= 21) && (!ql || (p.name + ' ' + p.c).toLowerCase().includes(ql))).sort((a, b) => key[sort](a) - key[sort](b));
+  const rows = c.P.filter(p => (only === 'gone' ? draftedIds.has(p.id) : !c.owner(p)) && (pos === 'ALL' || p.pos.includes(pos)) && (only !== 'fav' || c.S.fav.includes(p.id)) && (only !== 'draftees' || p.dp) && (only !== 'rl' || p.rl) && (only !== 'young' || p.a <= 21) && (only !== 'brk' || isBreakout(p)) && (only !== 'steady' || (p.risk <= 0.15 && (p.cg ?? 0) >= 20)) && (!ql || (p.name + ' ' + p.c).toLowerCase().includes(ql))).sort((a, b) => key[sort](a) - key[sort](b));
   const shown = rows.slice(0, 120);
   return (
     <>
@@ -136,7 +137,7 @@ function Board({ onDraft, canDraft }: { onDraft: (p: Player) => void; canDraft: 
         </div>
         <Seg label="Position" value={pos} onChange={setPos} options={[['ALL', 'All'], ['DEF', 'DEF'], ['MID', 'MID'], ['RUC', 'RUC'], ['FWD', 'FWD']]} />
         <select className="input" style={{ width: 'auto' }} aria-label="Show" value={only} onChange={e => setOnly(e.target.value as typeof only)}>
-          <option value="all">All free agents</option><option value="fav">My shortlist</option><option value="draftees">2026 draftees</option><option value="rl">Rookie-list eligible</option><option value="young">21 and under</option><option value="gone">Already drafted</option>
+          <option value="all">All free agents</option><option value="fav">My shortlist</option><option value="brk">Breakouts (3rd–4th year)</option><option value="steady">Steady scorers</option><option value="draftees">2026 draftees</option><option value="rl">Rookie-list eligible</option><option value="young">21 and under</option><option value="gone">Already drafted</option>
         </select>
         <select className="input" style={{ width: 'auto' }} aria-label="Sort by" value={sort} onChange={e => setSort(e.target.value as Sort)}>
           <option value="dr">Sort: draft rank</option><option value="proj">Sort: 2027 projection</option><option value="kv">Sort: keeper value</option><option value="er">Sort: expert rank</option><option value="cr">Sort: community rank</option><option value="kr">Sort: personal rank</option><option value="a">Sort: youngest</option>

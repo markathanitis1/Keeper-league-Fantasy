@@ -28,6 +28,7 @@ export function Teams() {
           <div className="bars">{ages.map(d => <Bar key={d.t} me={d.t === c.S.me} label={d.t} value={d.age22 - amin} max={amax - amin} right={d.age22} />)}</div>
         </div>
       </div>
+      <AgeTable win={win} />
       <div className="card">
         <div className="card-h"><h3>Strength by position</h3><p>Rank (1 is best) and starting points at each position after the predicted draft. Darker cells are stronger.</p></div>
         <Heat data={win} me={c.S.me} />
@@ -64,6 +65,35 @@ export function Teams() {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function AgeTable({ win }: { win: ReturnType<typeof windows> }) {
+  const { c } = useApp();
+  const [by, setBy] = useState<'now' | 'after'>('now');
+  const pre = c.S.order.length > c.S.draft.length;
+  const rows = c.TEAMS.map(t => {
+    const l = c.roster(t).filter(c.active), w = win.find(x => x.t === t)!;
+    return { t, n: l.length, now: c.age(l), u23: l.filter(p => p.a <= 23).length, o29: l.filter(p => p.a >= 29).length, after: w.age, a22: w.age22, au23: w.u23, ao29: w.o29 };
+  }).sort((a, b) => (by === 'now' ? a.now - b.now : a.after - b.after));
+  const avg = (k: 'now' | 'after') => rows.reduce((s, r) => s + r[k], 0) / (rows.length || 1);
+  const f = (v: number) => v.toFixed(1);
+  return (
+    <div className="card">
+      <div className="card-h row" style={{ justifyContent: 'space-between' }}>
+        <div><h3>Average age table</h3><p>Every team’s list, youngest first. League average {f(avg('now'))} {pre ? `now, ${f(avg('after'))} after the predicted draft` : ''}.</p></div>
+        {pre && <div className="seg" role="group" aria-label="Sort by"><button aria-pressed={by === 'now'} onClick={() => setBy('now')}>Now</button><button aria-pressed={by === 'after'} onClick={() => setBy('after')}>After draft</button></div>}
+      </div>
+      <div className="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>Team</th><th className="r">Avg age now</th><th className="r">23 and under</th><th className="r">29 and over</th>{pre && <><th className="r">After draft</th><th className="r">Best 22</th><th className="r">23 and under</th><th className="r">29 and over</th></>}</tr></thead>
+        <tbody>{rows.map((r, i) => (
+          <tr key={r.t} className={r.t === c.S.me ? 'mine' : ''}>
+            <td className="num">{i + 1}</td><td>{r.t}</td>
+            <td className="r num"><b>{f(r.now)}</b></td><td className="r num">{r.u23}</td><td className="r num">{r.o29}</td>
+            {pre && <><td className="r num"><b>{f(r.after)}</b></td><td className="r num">{f(r.a22)}</td><td className="r num">{r.au23}</td><td className="r num">{r.ao29}</td></>}
+          </tr>))}</tbody>
+      </table></div>
     </div>
   );
 }
