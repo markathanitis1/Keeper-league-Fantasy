@@ -57,6 +57,8 @@ From the league app's settings screens (sent Dec 2026):
   - **Luke Pedlar +16:** Port forward role, +13 to +20.
   - **Nick Watson −5:** Mark isn't sold on his scoring rising much; prefers Curtis (seed round 2, `seeded: 2`).
   - **Tom Powell, Cooper Lord:** watch, roles up in the air (note only, seed round 3).
+  - **Jai Serong (`temp`):** late CBA and scoring spike came with Sydney outs, won't hold. `Gut.temp` drops the centre-bounce bonus, judges form on 0.5·avg + 0.5·L10, adds 0.3 risk (seed round 5).
+  - **Mitch Edwards:** note, Rowan Marshall now at Geelong. Shortlist seeded with Peter Wright (round 4) and Flynn Riley (round 5) as back-up rucks.
   - **Callum Mills:** injured, out for 2027 (projects 0; 2028–29 still count for keeper value).
 - Players missing from Mark's personal rankings file (draftees, and the unranked tail past rank 457) keep their score from the other three sources. They are not penalised.
 - **Wants stability and consistency** (Dec 2026): `stab` setting, default 60%.
@@ -126,7 +128,7 @@ Run `npm run build`, then `npx vite preview`. Check with Playwright at 390px and
 - no page errors
 - Mark's best 22 = **1404** (pre-draft); with 30-player squads Mark has 22 picks for 14 spots (8 spare)
 - top recommendations: Walker, Drever, Mellody, Hall-Kahan
-- the mock has Mark taking **Curtis, Serong, Arki Butler** at picks 10–12 (Watson −5, Dec 25 community ranks, stability 60%)
+- the mock has Mark taking **Curtis, Tim Kelly, Watson** at picks 10–12 (all Dec 2026 calls, stability 60%)
 - Pedlar projects **68**, Mills projects 0
 
 These change once real picks or new data go in; update this list when they do.

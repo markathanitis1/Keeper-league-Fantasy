@@ -46,7 +46,7 @@ export interface Player extends RawPlayer {
   hype: boolean;
 }
 
-export interface Gut { early?: number; adj?: number; note?: string; out?: number }
+export interface Gut { early?: number; adj?: number; note?: string; out?: number; temp?: number /* late role or form spike won't last */ }
 
 export interface Pick { id: string; team: string }
 

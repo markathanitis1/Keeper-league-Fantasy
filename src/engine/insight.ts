@@ -18,11 +18,17 @@ export function explain(c: Ctx, p: Player): { steps: Step[]; note: string } {
   if (x.cba) st.push({ label: `Centre bounces ${Math.round(p.cba!)}% → ${Math.round(p.cba6!)}% last 6`, v: x.cba, kind: 'add' });
   if (x.ki) st.push({ label: `Kick-ins ${p.ki} → ${p.ki6} last 6`, v: x.ki, kind: 'add' });
   if (x.tags) st.push({ label: 'Draft profile (' + (p.dt || []).filter(t => ['Early Impact', 'Senior Experience', 'Ball Magnet', 'Injury'].includes(t)).join(', ') + ')', v: x.tags, kind: 'add' });
-  st.push({ label: 'Our projection', v: x.total, kind: 'total' });
-  const blend = ws * p.pj + (1 - ws) * x.total - x.total;
+  let ours = x.total;
+  if (g?.temp && p.av && x.form != null) {
+    const cut = -x.cba - x.w * (x.form - (0.5 * p.av + 0.5 * (p.l10 ?? p.av)));
+    st.push({ label: `Your call: late spike won’t last (judged on season ${p.av} and last 10 ${p.l10 ?? p.av}, no bounce bonus)`, v: cut, kind: 'add' });
+    ours += cut;
+  }
+  st.push({ label: 'Our projection', v: ours, kind: 'total' });
+  const blend = ws * p.pj + (1 - ws) * ours - ours;
   if (Math.abs(blend) >= 0.05) st.push({ label: `Blend with league site (${p.pj}) at ${S.site}% trust`, v: blend, kind: 'add' });
   if (g?.adj) st.push({ label: 'Your call' + (g.note ? `: ${g.note}` : ''), v: g.adj, kind: 'add' });
-  if (p.out) { note = 'You marked him out for 2027, so this year counts 0. 2028–29 still count for keeper value.'; st.push({ label: 'Out for 2027', v: -(ws * p.pj + (1 - ws) * x.total + (g?.adj || 0)), kind: 'add' }); }
+  if (p.out) { note = 'You marked him out for 2027, so this year counts 0. 2028–29 still count for keeper value.'; st.push({ label: 'Out for 2027', v: -(ws * p.pj + (1 - ws) * ours + (g?.adj || 0)), kind: 'add' }); }
   st.push({ label: '2027 projection', v: p.proj, kind: 'total' });
   return { steps: st.map(s => ({ ...s, v: r1(s.v) })), note };
 }

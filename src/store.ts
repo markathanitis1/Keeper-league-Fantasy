@@ -67,7 +67,7 @@ export async function loadLeague() {
 /** One-off starting calls, the same ones the first version of the app made. */
 function seed() {
   const done = state.seeded ?? 0;
-  if (!league || done >= 4) return;
+  if (!league || done >= 5) return;
   const id = (n: string) => { const p = league!.players.find(x => x.n.toLowerCase() === n.toLowerCase()); return p ? p.n + '|' + p.c : null; };
   const gut: Record<string, Gut> = { ...state.gut };
   const put = (n: string, g: Gut) => { const k = id(n); if (k && !gut[k]) gut[k] = g; };
@@ -76,7 +76,9 @@ function seed() {
   if (done < 3) { put('Tom Powell', { note: 'Watch: role up in the air' }); put('Cooper Lord', { note: 'Watch: role up in the air' }); }
   let fav = state.fav || [];
   if (done < 4) { const k = id('Peter Wright'); if (k && !fav.includes(k)) fav = [...fav, k]; }
-  if (done >= 1) { state = { ...state, gut, fav, seeded: 4 }; return; }
+  if (done < 5) { const k = id('Flynn Riley'); if (k && !fav.includes(k)) fav = [...fav, k]; put('Mitch Edwards', { note: 'Rowan Marshall now at Geelong: less ruck time' }); }
+  if (done < 5) put('Jai Serong', { temp: 1, note: 'Late CBA and scoring spike came with Sydney outs: won’t hold' });
+  if (done >= 1) { state = { ...state, gut, fav, seeded: 5 }; return; }
   ['Cody Walker', 'Ethan Drever', 'Heath Mellody', 'Dougie Cochrane'].forEach(n => put(n, { early: 2 }));
   ['Caylen Murray', 'Ethan Matthews'].forEach(n => put(n, { early: 1 }));
   put('Will Setterfield', { adj: -10, note: 'Essendon going young, role at risk' });
@@ -87,7 +89,7 @@ function seed() {
   ['Jordan de Goey', 'Kane Farrell', 'Logan Evans', 'Ollie Hollands'].forEach(n => { const k = id(n); if (k && !flag[k]) flag[k] = 'sell'; });
   const sw = id('Sam Swadling');
   if (sw) promo[sw] = 1;
-  state = { ...state, gut, flag, promo, fav, seeded: 4 };
+  state = { ...state, gut, flag, promo, fav, seeded: 5 };
 }
 
 /* ---------- backup: everything in one file, to move between devices ---------- */

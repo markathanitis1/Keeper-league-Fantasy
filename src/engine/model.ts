@@ -65,8 +65,9 @@ export function steadiness(p: Player): { risk: number; why: string[] } {
 export function model(P: Player[], S: State) {
   const ws = S.site / 100, disc = DISC[S.mode];
   for (const p of P) {
-    const my = ourParts(p).total;
-    const gut = S.gut[p.id];
+    const gut = S.gut[p.id], parts = ourParts(p);
+    // "Spike won't last": drop the centre-bounce bonus and judge form on season and last-10 average, not the hot last 5/3.
+    const my = gut?.temp && p.av && parts.form != null ? parts.total - parts.cba - parts.w * (parts.form - (0.5 * p.av + 0.5 * (p.l10 ?? p.av))) : parts.total;
     const gA = gut?.adj || 0, out = !!gut?.out;
     p.my = r1(Math.max(0, my + gA));
     p.proj = p.c === 'TAS' ? 0 : r1(Math.max(0, ws * p.pj + (1 - ws) * my + gA));
@@ -77,7 +78,7 @@ export function model(P: Player[], S: State) {
     p.out = out;
     if (out) { p.proj = 0; p.my = 0; }
     p.rl = (p.s ?? 9) <= 2 && (p.cg ?? 99) <= 25;
-    p.cbaUp = p.cba6 != null && p.cba != null && p.cba6 - p.cba >= 10 && p.cba6 >= 35;
+    p.cbaUp = !gut?.temp && p.cba6 != null && p.cba != null && p.cba6 - p.cba >= 10 && p.cba6 >= 35;
     p.kiUp = p.ki6 != null && p.ki != null && p.ki6 - p.ki >= 1.5 && p.ki6 >= 3;
   }
   const repl: Record<string, number> = {};
@@ -98,6 +99,7 @@ export function model(P: Player[], S: State) {
     if (p.pos.includes('FWD')) p.score *= 0.9;
     if (p.pos.length > 1) p.score *= 0.93;
     const st = steadiness(p); p.risk = st.risk; p.riskWhy = st.why;
+    if (S.gut[p.id]?.temp) { p.risk = Math.min(1, p.risk + 0.3); p.riskWhy = ['your call: his late role or form spike won’t last', ...p.riskWhy]; }
     // Stability preference: up-and-down players slide down the board (up to +60% on score at 100%).
     p.score *= 1 + ((S.stab ?? 0) / 100) * 0.6 * p.risk;
     const cons = rk == null ? Math.sqrt(re * rc) : Math.cbrt(re * rc * rk);
