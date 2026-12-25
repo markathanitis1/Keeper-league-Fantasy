@@ -75,8 +75,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .cell { min-width: 0; flex: 1 0 auto; padding: 4px 10px; }
   .cell b { font-size: 17px; }
   .page { padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); }
-  .bottom { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg2) 92%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
-  .bottom .nav-btn { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 11px; justify-content: center; text-align: center; }
+  .bottom { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg2) 92%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+  .bottom .nav-btn { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 10.5px; min-width: 0; justify-content: center; text-align: center; }
   .bottom .nav-btn[aria-current='page'] { box-shadow: inset 0 3px 0 var(--acc); color: var(--ink); background: transparent; }
 }
 

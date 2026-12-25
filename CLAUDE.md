@@ -138,7 +138,7 @@ These change once real picks or new data go in; update this list when they do.
 
 - Teams page has an **Average age table** (now and after the predicted draft, with 23-and-under and 29-and-over counts).
 - **Players page** (`#/players`, `Players.tsx`): every player, searchable by name, club or fantasy team; filter by position and team (free agents, on a team, drafted this year, any team); sortable key stats (proj, 2026/2025 avg, last 5, games, TOG, CBA, kick-ins, KV, stability, draft rank). Table on laptop, cards on phone.
-- `src/App.tsx`: shell, hash routes (`#/players`, `#/draft`, `#/shortlist`, `#/predict`, `#/lineup`, `#/trades`, `#/compare`, `#/teams`, `#/market`, `#/settings`). Desktop sidebar; phone bottom tabs (Draft, Shortlist, Players, Lineup, More; Predictor is linked from More).
+- `src/App.tsx`: shell, hash routes (`#/players`, `#/draft`, `#/shortlist`, `#/predict`, `#/lineup`, `#/trades`, `#/compare`, `#/teams`, `#/market`, `#/settings`). Desktop sidebar; phone bottom tabs (Draft, Shortlist, Players, Predict, Lineup, More).
 - `src/store.ts`: state, localStorage, undo, seed, backup and restore.
 - `src/engine/*`: types, model, imports, league context (`buildCtx`), analysis, insight, ground.
 - `src/screens/*`: one file per page; `DraftViews.tsx` holds the tiers, draft grid and pick plan; `PlayerSheet.tsx` is the player card.

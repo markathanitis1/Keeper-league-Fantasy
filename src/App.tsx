@@ -20,7 +20,7 @@ const NAV: { r: Route; label: string; short: string; icon: typeof Users; mobile:
   { r: 'draft', label: 'Draft room', short: 'Draft', icon: ClipboardList, mobile: true },
   { r: 'shortlist', label: 'Shortlist', short: 'Shortlist', icon: Star, mobile: true },
   { r: 'players', label: 'Players', short: 'Players', icon: Search, mobile: true },
-  { r: 'predict', label: 'Predictor', short: 'Predict', icon: Radar, mobile: false },
+  { r: 'predict', label: 'Predictor', short: 'Predict', icon: Radar, mobile: true },
   { r: 'lineup', label: 'My lineup', short: 'Lineup', icon: Shirt, mobile: true },
   { r: 'trades', label: 'Trade lab', short: 'Trades', icon: ArrowLeftRight, mobile: false },
   { r: 'compare', label: 'Compare', short: 'Compare', icon: Columns3, mobile: false },
