@@ -55,6 +55,7 @@ From the league app's settings screens (sent Dec 2026):
   - **Might go early:** Caylen Murray, Ethan Matthews.
   - **Will Setterfield −10:** Essendon going young.
   - **Luke Pedlar +16:** Port forward role, +13 to +20.
+  - **Nick Watson −5:** Mark isn't sold on his scoring rising much; prefers Curtis (seed round 2, `seeded: 2`).
   - **Callum Mills:** injured, out for 2027 (projects 0; 2028–29 still count for keeper value).
 - Players missing from Mark's personal rankings file (draftees, and the unranked tail past rank 457) keep their score from the other three sources. They are not penalised.
 - Wants it visually appealing, with stats to back every call. Plain-English labels.
@@ -68,7 +69,7 @@ From the league app's settings screens (sent Dec 2026):
 
    These uploads are saved only on that device. On a device, an upload overrides the base data until "Use original" is pressed.
 2. **Via Claude:** when Mark sends a file in chat, merge it into `public/league.json` (the base data every device loads), then commit and push. That's how data reaches every device. If it's a new kind of data, add fields to `RawPlayer` in `src/engine/types.ts` and use them.
-3. **Gut calls:** set on any player card ("Your call"), or added to `seed()` for everyone. Bump `seeded` handling if new seeds must apply to existing devices. `seed()` only runs when `state.seeded < 1`.
+3. **Gut calls:** set on any player card ("Your call"), or added to `seed()` for everyone. Bump `seeded` handling if new seeds must apply to existing devices. `seed()` runs round-1 calls when `state.seeded < 1`, and later rounds when `< 2`; add a new round with a higher number.
 
 Picks, shortlist, gut calls and settings live in each browser's localStorage (`hq-state-v1`, `hq-imports-v1`). Backup and restore move them between devices.
 
@@ -122,7 +123,7 @@ Run `npm run build`, then `npx vite preview`. Check with Playwright at 390px and
 - no page errors
 - Mark's best 22 = **1404** (pre-draft); with 30-player squads Mark has 22 picks for 14 spots (8 spare)
 - top recommendations: Walker, Drever, Mellody, Hall-Kahan
-- the mock has Mark taking **Watson, Curtis, Lord** at picks 10–12
+- the mock has Mark taking **Curtis, Lord, Tom Powell** at picks 10–12 (after the Watson −5 call and the Dec 25 community ranks)
 - Pedlar projects **68**, Mills projects 0
 
 These change once real picks or new data go in; update this list when they do.
