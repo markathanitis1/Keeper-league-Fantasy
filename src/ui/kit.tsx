@@ -55,6 +55,8 @@ export function PlayerTags({ p, max = 99 }: { p: Player; max?: number }) {
   if (S.flag[p.id] === 'sell') t.push(<span key="s" className="tag gold">Trade at evens</span>);
   if (p.rk) t.push(<span key="rk" className="tag">Rookie list</span>);
   if (p.dp) t.push(<span key="dp" className="tag gold">Draftee #{p.dp}</span>);
+  if (p.risk >= 0.5 && (p.cg ?? 0) > 0) t.push(<span key="rk" className="tag hot" title={p.riskWhy.join('; ')}>Up and down</span>);
+  else if (p.risk <= 0.12 && (p.g ?? 0) >= 18) t.push(<span key="st" className="tag ok" title="Played most games, steady scoring and role">Steady</span>);
   if (p.sleeper) t.push(<span key="sl" className="tag gold">Sleeper</span>);
   if (p.hype) t.push(<span key="hy" className="tag hot">Hype</span>);
   if (p.cbaUp) t.push(<span key="cba" className="tag ok">CBA ↑ {Math.round(p.cba!)}→{Math.round(p.cba6!)}%</span>);

@@ -4,7 +4,7 @@ import type { Gut, Import, ImportKind, Imports, LeagueFile, State } from './engi
 const KEY = 'hq-state-v1', IKEY = 'hq-imports-v1';
 
 export const defaults = (): State => ({
-  v: 1, me: 'Howes it going', mode: 'lean', site: 50, wv: 35, we: 25, wc: 15, wk: 25,
+  v: 1, me: 'Howes it going', mode: 'lean', site: 50, wv: 35, we: 25, wc: 15, wk: 25, stab: 60,
   draft: [], own: {}, order: [], snake: true, out: [], inn: [], hist: [],
   flag: {}, promo: {}, sel: {}, gut: {}, theme: 'dark', fav: [], cmp: [], round: 1, fix: {}, dnp: {}, loops: [], t: 0
 });
@@ -67,13 +67,14 @@ export async function loadLeague() {
 /** One-off starting calls, the same ones the first version of the app made. */
 function seed() {
   const done = state.seeded ?? 0;
-  if (!league || done >= 2) return;
+  if (!league || done >= 3) return;
   const id = (n: string) => { const p = league!.players.find(x => x.n.toLowerCase() === n.toLowerCase()); return p ? p.n + '|' + p.c : null; };
   const gut: Record<string, Gut> = { ...state.gut };
   const put = (n: string, g: Gut) => { const k = id(n); if (k && !gut[k]) gut[k] = g; };
   // Round 2 of calls (Dec 2026), applied to existing devices too.
   put('Nick Watson', { adj: -5, note: 'Not sold on his scoring rising much: prefer Curtis' });
-  if (done >= 1) { state = { ...state, gut, seeded: 2 }; return; }
+  if (done < 3) { put('Tom Powell', { note: 'Watch: role up in the air' }); put('Cooper Lord', { note: 'Watch: role up in the air' }); }
+  if (done >= 1) { state = { ...state, gut, seeded: 3 }; return; }
   ['Cody Walker', 'Ethan Drever', 'Heath Mellody', 'Dougie Cochrane'].forEach(n => put(n, { early: 2 }));
   ['Caylen Murray', 'Ethan Matthews'].forEach(n => put(n, { early: 1 }));
   put('Will Setterfield', { adj: -10, note: 'Essendon going young, role at risk' });
@@ -84,7 +85,7 @@ function seed() {
   ['Jordan de Goey', 'Kane Farrell', 'Logan Evans', 'Ollie Hollands'].forEach(n => { const k = id(n); if (k && !flag[k]) flag[k] = 'sell'; });
   const sw = id('Sam Swadling');
   if (sw) promo[sw] = 1;
-  state = { ...state, gut, flag, promo, seeded: 2 };
+  state = { ...state, gut, flag, promo, seeded: 3 };
 }
 
 /* ---------- backup: everything in one file, to move between devices ---------- */

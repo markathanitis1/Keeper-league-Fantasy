@@ -56,8 +56,10 @@ From the league app's settings screens (sent Dec 2026):
   - **Will Setterfield −10:** Essendon going young.
   - **Luke Pedlar +16:** Port forward role, +13 to +20.
   - **Nick Watson −5:** Mark isn't sold on his scoring rising much; prefers Curtis (seed round 2, `seeded: 2`).
+  - **Tom Powell, Cooper Lord:** watch, roles up in the air (note only, seed round 3).
   - **Callum Mills:** injured, out for 2027 (projects 0; 2028–29 still count for keeper value).
 - Players missing from Mark's personal rankings file (draftees, and the unranked tail past rank 457) keep their score from the other three sources. They are not penalised.
+- **Wants stability and consistency** (Dec 2026): `stab` setting, default 60%.
 - Wants it visually appealing, with stats to back every call. Plain-English labels.
 
 ## How data updates work
@@ -106,6 +108,7 @@ Original source files are not in the repo (it is public); ask Mark to re-send th
   - A geometric blend of KV rank (35), expert (25, default 450), community (15, default 800) and personal (25, chosen by mode).
   - Then forward ×0.9 and dual-position ×0.93.
   - "Board rank" in the UI is the rank among players still available.
+- **Stability** (`steadiness` in model.ts): risk 0–1 from 2026 games (<15), swing from 2025 (drops full, rises half), last-5 drop, centre-bounce fall, TOG <72; draftees 0.25. Draft score × (1 + stab/100 · 0.6 · risk). Tags: "Up and down" (risk ≥ 0.5, has played), "Steady" (≤ 0.12, 18+ games).
 - **Lineups:** exact min-cost-flow solver (`solve`), with tie-breaks that put dual-position players at FWD first.
 - **Mock draft** (`analysis.ts` → `simulate`): each team takes the best available, adjusted for open spots, list age and gut calls. Teams with full lists pass.
 - **Insight** (`insight.ts`):
@@ -123,7 +126,7 @@ Run `npm run build`, then `npx vite preview`. Check with Playwright at 390px and
 - no page errors
 - Mark's best 22 = **1404** (pre-draft); with 30-player squads Mark has 22 picks for 14 spots (8 spare)
 - top recommendations: Walker, Drever, Mellody, Hall-Kahan
-- the mock has Mark taking **Curtis, Lord, Tom Powell** at picks 10–12 (after the Watson −5 call and the Dec 25 community ranks)
+- the mock has Mark taking **Curtis, Serong, Arki Butler** at picks 10–12 (Watson −5, Dec 25 community ranks, stability 60%)
 - Pedlar projects **68**, Mills projects 0
 
 These change once real picks or new data go in; update this list when they do.

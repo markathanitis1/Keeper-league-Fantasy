@@ -41,6 +41,8 @@ export interface Player extends RawPlayer {
   cbaUp: boolean;
   kiUp: boolean;
   sleeper: boolean;
+  risk: number;     // 0 steady to 1 up and down (games, year swing, form drop, role change)
+  riskWhy: string[];
   hype: boolean;
 }
 
@@ -54,6 +56,7 @@ export interface State {
   mode: Mode;
   site: number;
   wv: number; we: number; wc: number; wk: number;
+  stab: number;     // how much to favour steady players on the draft board (0-100)
   draft: Pick[];
   own: Record<string, string>;
   order: string[];

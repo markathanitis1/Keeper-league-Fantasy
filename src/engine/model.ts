@@ -20,7 +20,7 @@ export function toPlayers(raw: RawPlayer[]): Player[] {
     id: x.id ?? x.n + '|' + x.c,
     name: x.n,
     pos: String(x.p).split('/') as Player['pos'],
-    my: 0, proj: 0, y: [0, 0, 0], kv: 0, rv: 0, kr: null, score: 0, dr: 0,
+    my: 0, proj: 0, y: [0, 0, 0], kv: 0, rv: 0, kr: null, score: 0, dr: 0, risk: 0, riskWhy: [],
     early: 0, out: false, rl: false, cbaUp: false, kiUp: false, sleeper: false, hype: false
   }));
 }
@@ -44,6 +44,21 @@ export function ourParts(p: Player): Parts {
   }
   const total = Math.max(0, w * (form ?? 0) + (1 - w) * fb + age + cba + ki + tags);
   return { form, w, fb, prior, age, cba, ki, tags, total };
+}
+
+/** How up-and-down a player is, 0 (steady, secure role) to 1. Built from 2026 games, the swing from 2025,
+ *  a late-season drop in form and a fall in centre bounces. */
+export function steadiness(p: Player): { risk: number; why: string[] } {
+  const why: string[] = []; let r = 0;
+  const g = p.g ?? 0, cg = p.cg ?? 0;
+  if (!cg) { r += 0.25; why.push('draftee: no AFL games yet'); }
+  else if (g < 15) { r += ((15 - g) / 15) * 0.4; why.push(`only ${g} games in 2026`); }
+  // A drop from 2025 counts in full; a rise counts half (could be a new role that sticks).
+  if (p.av && p.a25) { const d = p.av - p.a25; if (Math.abs(d) >= 6) why.push(`averaged ${p.a25} in 2025, ${p.av} in 2026`); r += Math.min(0.35, Math.abs(d) / 50) * (d > 0 ? 0.5 : 1); }
+  if (p.av && p.l5 && p.av - p.l5 >= 5) { r += Math.min(0.2, (p.av - p.l5) / 40); why.push(`last 5 games ${p.l5}, below his ${p.av} average`); }
+  if (p.cba != null && p.cba6 != null && p.cba - p.cba6 >= 5) { r += Math.min(0.25, (p.cba - p.cba6) / 30); why.push(`centre bounces down from ${p.cba}% to ${p.cba6}% late in the year`); }
+  if (p.tog != null && p.tog < 72 && cg) { r += 0.1; why.push(`low time on ground (${p.tog}%)`); }
+  return { risk: Math.round(Math.min(1, r) * 100) / 100, why };
 }
 
 /** Projections, keeper value and draft score for every player. Mutates the players. */
@@ -82,6 +97,9 @@ export function model(P: Player[], S: State) {
     p.score = Math.exp((S.wv * Math.log(p.rv) + S.we * Math.log(re) + S.wc * Math.log(rc) + (wk ? wk * Math.log(rk!) : 0)) / ((S.wv + S.we + S.wc + wk) || 1));
     if (p.pos.includes('FWD')) p.score *= 0.9;
     if (p.pos.length > 1) p.score *= 0.93;
+    const st = steadiness(p); p.risk = st.risk; p.riskWhy = st.why;
+    // Stability preference: up-and-down players slide down the board (up to +60% on score at 100%).
+    p.score *= 1 + ((S.stab ?? 0) / 100) * 0.6 * p.risk;
     const cons = rk == null ? Math.sqrt(re * rc) : Math.cbrt(re * rc * rk);
     p.sleeper = p.rv < 220 && cons / p.rv > 1.8;
     p.hype = cons < 160 && p.rv / cons > 1.8;

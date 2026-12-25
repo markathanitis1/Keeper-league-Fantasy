@@ -44,7 +44,7 @@ export function Settings() {
         </div>
         <div className="fld"><span>Strategy</span><Seg<Mode> label="Strategy" value={S.mode} onChange={v => set('mode', v)} options={[['contend', 'Win now'], ['lean', 'Balanced, lean to win'], ['balanced', 'Balanced'], ['rebuild', 'Rebuild']]} /></div>
         <div className="grid g2">
-          {([['site', 'Trust in the league site’s projection'], ['wv', 'Draft rank: our keeper value'], ['we', 'Draft rank: expert board'], ['wc', 'Draft rank: community rankings'], ['wk', 'Draft rank: personal keeper rankings']] as [keyof State, string][]).map(([k, l]) => (
+          {([['site', 'Trust in the league site’s projection'], ['wv', 'Draft rank: our keeper value'], ['we', 'Draft rank: expert board'], ['wc', 'Draft rank: community rankings'], ['wk', 'Draft rank: personal keeper rankings'], ['stab', 'Favour steady players (consistency and secure role)']] as [keyof State, string][]).map(([k, l]) => (
             <label key={k} className="fld">{l} <b style={{ color: 'var(--ink)' }}>{S[k] as number}%</b><input type="range" min={0} max={100} step={5} value={S[k] as number} onChange={e => set(k, +e.target.value as never)} /></label>
           ))}
         </div>
