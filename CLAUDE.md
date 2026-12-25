@@ -111,7 +111,7 @@ Original source files are not in the repo (it is public); ask Mark to re-send th
   - Then forward ×0.9 and dual-position ×0.93.
   - "Board rank" in the UI is the rank among players still available.
 - **Stability** (`steadiness` in model.ts): risk 0–1 from 2026 games (<15), swing from 2025 (drops full, rises half), last-5 drop, centre-bounce fall, TOG <72; rookies under 20 career games 0.45 (proj < 70), 0.25 (70–78), 0.1 (78+), since Mark won't chase a rookie unless his average is really good. Draft score × (1 + stab/100 · 0.6 · risk). Tags: "Up and down" (risk ≥ 0.5, has played), "Steady" (≤ 0.12, 18+ games).
-- **Breakouts** (`breakout`, `isBreakout`): 3rd–4th season, 15+ career games, age ≤ 25. Signs: up on 2025, second half > first, hot recent form, centre bounces or kick-ins up, site projects above his average. Tagged and filterable (Draft board → "Breakouts (3rd–4th year)") when score ≥ 30 and proj ≥ 55. Board also has a "Steady scorers" filter.
+- **Breakouts** (`breakout`, `isBreakout`): seasons 1–4 (Mark: use only our own finder, not his external breakout tracker), 15+ career games, age ≤ 25. Signs: up on 2025, second half > first, hot recent form, centre bounces or kick-ins up, site projects above his average. Tagged and filterable (Draft board → "Breakouts (years 1–4)") when score ≥ 30 and proj ≥ 55. Board also has a "Steady scorers" filter.
 - **Lineups:** exact min-cost-flow solver (`solve`), with tie-breaks that put dual-position players at FWD first.
 - **Mock draft** (`analysis.ts` → `simulate`): each team takes the best available, adjusted for open spots, list age and gut calls. Teams with full lists pass.
 - **Insight** (`insight.ts`):

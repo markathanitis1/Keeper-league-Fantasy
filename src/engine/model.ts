@@ -62,11 +62,11 @@ export function steadiness(p: Player): { risk: number; why: string[] } {
   return { risk: Math.round(Math.min(1, r) * 100) / 100, why };
 }
 
-/** Breakout signs for players in their 3rd or 4th season: scoring rising on 2025, a stronger second half,
+/** Breakout signs for players in their first four seasons: scoring rising on 2025, a stronger second half,
  *  hot recent form, a growing role (centre bounces or kick-ins), and a site projection above his average. */
 export function breakout(p: Player): { score: number; why: string[] } {
   const s = p.s ?? 0, cg = p.cg ?? 0;
-  if (!(s >= 3 && s <= 4) || cg < 15 || p.a > 25 || !p.av) return { score: 0, why: [] };
+  if (!(s >= 1 && s <= 4) || cg < 15 || p.a > 25 || !p.av) return { score: 0, why: [] };
   const why: string[] = []; let k = 0;
   if (p.a25 && p.av - p.a25 >= 5) { k += Math.min(30, (p.av - p.a25) * 1.5); why.push(`up from ${p.a25} in 2025 to ${p.av}`); }
   if (p.h1 && p.h2 && p.h2 - p.h1 >= 4) { k += Math.min(20, (p.h2 - p.h1) * 1.5); why.push(`second half ${p.h2} vs first half ${p.h1}`); }

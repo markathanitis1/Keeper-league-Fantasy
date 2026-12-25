@@ -137,7 +137,7 @@ function Board({ onDraft, canDraft }: { onDraft: (p: Player) => void; canDraft: 
         </div>
         <Seg label="Position" value={pos} onChange={setPos} options={[['ALL', 'All'], ['DEF', 'DEF'], ['MID', 'MID'], ['RUC', 'RUC'], ['FWD', 'FWD']]} />
         <select className="input" style={{ width: 'auto' }} aria-label="Show" value={only} onChange={e => setOnly(e.target.value as typeof only)}>
-          <option value="all">All free agents</option><option value="fav">My shortlist</option><option value="brk">Breakouts (3rd–4th year)</option><option value="steady">Steady scorers</option><option value="draftees">2026 draftees</option><option value="rl">Rookie-list eligible</option><option value="young">21 and under</option><option value="gone">Already drafted</option>
+          <option value="all">All free agents</option><option value="fav">My shortlist</option><option value="brk">Breakouts (years 1–4)</option><option value="steady">Steady scorers</option><option value="draftees">2026 draftees</option><option value="rl">Rookie-list eligible</option><option value="young">21 and under</option><option value="gone">Already drafted</option>
         </select>
         <select className="input" style={{ width: 'auto' }} aria-label="Sort by" value={sort} onChange={e => setSort(e.target.value as Sort)}>
           <option value="dr">Sort: draft rank</option><option value="proj">Sort: 2027 projection</option><option value="kv">Sort: keeper value</option><option value="er">Sort: expert rank</option><option value="cr">Sort: community rank</option><option value="kr">Sort: personal rank</option><option value="a">Sort: youngest</option>
