@@ -48,6 +48,15 @@ export interface Player extends RawPlayer {
   hype: boolean;
 }
 
+export type Design = 'night' | 'mcg' | 'sherrin' | 'flood' | 'day';
+export const DESIGNS: { k: Design; name: string; blurb: string; scheme: 'dark' | 'light'; sw: string[] }[] = [
+  { k: 'night', name: 'Night Game', blurb: 'Deep navy with a hot pink accent', scheme: 'dark', sw: ['#060a14', '#0f1729', '#ff3b5c', '#ffc53d'] },
+  { k: 'mcg', name: 'Grand Final', blurb: 'Navy and gold, premiership feel', scheme: 'dark', sw: ['#07112a', '#0e1d42', '#f2b705', '#7fb3ff'] },
+  { k: 'sherrin', name: 'Sherrin', blurb: 'Warm leather red and tan', scheme: 'dark', sw: ['#140b09', '#221410', '#e8432b', '#f2c27a'] },
+  { k: 'flood', name: 'Floodlights', blurb: 'Black glass with electric green', scheme: 'dark', sw: ['#040607', '#0d1214', '#2cf58b', '#4fd8ff'] },
+  { k: 'day', name: 'Day Game', blurb: 'Bright, clean and green', scheme: 'light', sw: ['#f4f1ea', '#ffffff', '#0b7a3b', '#c27a00'] }
+];
+
 export interface Gut { early?: number; adj?: number; note?: string; out?: number; temp?: number /* late role or form spike won't last */ }
 
 export interface Pick { id: string; team: string }
@@ -72,6 +81,7 @@ export interface State {
   sel: Record<string, string>;
   gut: Record<string, Gut>;
   theme: 'dark' | 'light' | 'system';
+  design?: Design;
   fav: string[];
   cmp: string[];
   round: number;

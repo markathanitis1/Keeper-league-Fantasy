@@ -6,6 +6,7 @@ import { importFiles, setGut } from '../actions';
 import { IMPORT_NAMES } from '../engine/imports';
 import { sgn } from '../engine/model';
 import { Seg } from '../ui/kit';
+import { DESIGNS } from '../engine/types';
 import type { ImportKind, Mode, State } from '../engine/types';
 
 export function Settings() {
@@ -41,7 +42,16 @@ export function Settings() {
         <h3>You and your strategy</h3>
         <div className="grid g2">
           <label className="fld">Your team<select className="input" value={S.me} onChange={e => update(() => ({ me: e.target.value, out: [], inn: [], sel: {} }))}><option value="">Choose…</option>{c.TEAMS.map(t => <option key={t}>{t}</option>)}</select></label>
-          <div className="fld"><span>Look</span><Seg label="Theme" value={S.theme} onChange={v => set('theme', v)} options={[['dark', 'Dark'], ['light', 'Light'], ['system', 'Match device']]} /></div>
+          <div />
+        </div>
+        <div className="fld"><span>Design</span>
+          <div className="designs" role="radiogroup" aria-label="Design">
+            {DESIGNS.map(d => { const on = (S.design || (S.theme === 'light' ? 'day' : 'night')) === d.k; return (
+              <button key={d.k} role="radio" aria-checked={on} className={'design-pick' + (on ? ' on' : '')} onClick={() => update(() => ({ design: d.k }))}>
+                <span className="dz" style={{ background: d.sw[0] }}><i style={{ background: d.sw[1] }} /><b style={{ background: d.sw[2] }} /><em style={{ background: d.sw[3] }} /></span>
+                <span><b>{d.name}</b><span className="sm m">{d.blurb}</span></span>
+              </button>); })}
+          </div>
         </div>
         <div className="fld"><span>Strategy</span><Seg<Mode> label="Strategy" value={S.mode} onChange={v => set('mode', v)} options={[['contend', 'Win now'], ['lean', 'Balanced, lean to win'], ['balanced', 'Balanced'], ['rebuild', 'Rebuild']]} /></div>
         <div className="grid g2">

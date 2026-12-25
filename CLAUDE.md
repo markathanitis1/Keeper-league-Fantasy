@@ -144,6 +144,8 @@ These change once real picks or new data go in; update this list when they do.
 - `src/screens/*`: one file per page; `DraftViews.tsx` holds the tiers, draft grid and pick plan; `PlayerSheet.tsx` is the player card.
 - `src/ui/kit.tsx` (faces, badges, tags, star, sheet), `src/ui/charts.tsx` (waterfall, range bar, form bars, percentiles, window chart, heatmap), `src/ui/status.tsx` (availability).
 - `src/styles.css`: dark and light tokens. Accent #ff3b5c; gold for "you".
+- **Designs** (Dec 2026): five looks picked in More → Design (`S.design`, `DESIGNS` in types.ts, `[data-design=…]` blocks in styles.css): Night Game (default), Grand Final, Sherrin, Floodlights, Day Game (light). Replaced the old dark/light toggle; `theme: 'light'` maps to Day Game.
+- **Lineup ground** is a full stadium SVG (`PITCH` in Lineup.tsx): roof, crowd (seeded random dots), fence signage in the accent colour, light towers, oval with 50m arcs and posts.
 
 ## Ideas agreed for later
 

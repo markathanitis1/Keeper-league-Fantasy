@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, ClipboardList, Columns3, Radar, Search, Settings as Cog, Shirt, Star, TrendingUp, Undo2, Users } from 'lucide-react';
 import { buildCtx } from './engine/league';
+import { DESIGNS } from './engine/types';
 import { loadLeague, undo, useStore } from './store';
 import { AppContext, type AppApi, type Route } from './app-context';
 import { useToast } from './ui/kit';
@@ -43,10 +44,11 @@ export default function App() {
   useEffect(() => { loadLeague().catch(e => setErr(e.message)); }, []);
   useEffect(() => { const f = () => setRoute(readRoute()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => {
-    const t = state.theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : state.theme;
-    document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'light' ? '#eef1f8' : '#070b16');
-  }, [state.theme]);
+    const d = DESIGNS.find(x => x.k === (state.design || (state.theme === 'light' ? 'day' : 'night')))!;
+    document.documentElement.dataset.theme = d.scheme;
+    document.documentElement.dataset.design = d.k;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', d.sw[0]);
+  }, [state.theme, state.design]);
 
   const c = useMemo(() => (league ? buildCtx(state, league, imports) : null), [state, league, imports]);
 
