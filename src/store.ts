@@ -67,14 +67,16 @@ export async function loadLeague() {
 /** One-off starting calls, the same ones the first version of the app made. */
 function seed() {
   const done = state.seeded ?? 0;
-  if (!league || done >= 3) return;
+  if (!league || done >= 4) return;
   const id = (n: string) => { const p = league!.players.find(x => x.n.toLowerCase() === n.toLowerCase()); return p ? p.n + '|' + p.c : null; };
   const gut: Record<string, Gut> = { ...state.gut };
   const put = (n: string, g: Gut) => { const k = id(n); if (k && !gut[k]) gut[k] = g; };
   // Round 2 of calls (Dec 2026), applied to existing devices too.
   put('Nick Watson', { adj: -5, note: 'Not sold on his scoring rising much: prefer Curtis' });
   if (done < 3) { put('Tom Powell', { note: 'Watch: role up in the air' }); put('Cooper Lord', { note: 'Watch: role up in the air' }); }
-  if (done >= 1) { state = { ...state, gut, seeded: 3 }; return; }
+  let fav = state.fav || [];
+  if (done < 4) { const k = id('Peter Wright'); if (k && !fav.includes(k)) fav = [...fav, k]; }
+  if (done >= 1) { state = { ...state, gut, fav, seeded: 4 }; return; }
   ['Cody Walker', 'Ethan Drever', 'Heath Mellody', 'Dougie Cochrane'].forEach(n => put(n, { early: 2 }));
   ['Caylen Murray', 'Ethan Matthews'].forEach(n => put(n, { early: 1 }));
   put('Will Setterfield', { adj: -10, note: 'Essendon going young, role at risk' });
@@ -85,7 +87,7 @@ function seed() {
   ['Jordan de Goey', 'Kane Farrell', 'Logan Evans', 'Ollie Hollands'].forEach(n => { const k = id(n); if (k && !flag[k]) flag[k] = 'sell'; });
   const sw = id('Sam Swadling');
   if (sw) promo[sw] = 1;
-  state = { ...state, gut, flag, promo, seeded: 3 };
+  state = { ...state, gut, flag, promo, fav, seeded: 4 };
 }
 
 /* ---------- backup: everything in one file, to move between devices ---------- */
