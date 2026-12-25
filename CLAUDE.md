@@ -58,7 +58,7 @@ From the league app's settings screens (sent Dec 2026):
   - **Nick Watson −5:** Mark isn't sold on his scoring rising much; prefers Curtis (seed round 2, `seeded: 2`).
   - **Tom Powell, Cooper Lord:** watch, roles up in the air (note only, seed round 3).
   - **Jai Serong (`temp`):** late CBA and scoring spike came with Sydney outs, won't hold. `Gut.temp` drops the centre-bounce bonus, judges form on 0.5·avg + 0.5·L10, adds 0.3 risk (seed round 5).
-  - **Mitch Edwards:** note, Rowan Marshall now at Geelong. Shortlist seeded with Peter Wright (round 4) and Flynn Riley (round 5) as back-up rucks; round 6 adds Kai Lohmann, Cooper Trembath, Billy Dowling and Matt Flynn (from the draft plan using Mark's breakout tracker).
+  - **Mitch Edwards:** note, Rowan Marshall now at Geelong. Shortlist seeded with Peter Wright (round 4) and Flynn Riley (round 5) as back-up rucks; round 6 adds Kai Lohmann, Cooper Trembath, Billy Dowling and Matt Flynn (from the draft plan using Mark's breakout tracker); round 7 adds Cooper Hynes and Roan Steele.
   - **Callum Mills:** injured, out for 2027 (projects 0; 2028–29 still count for keeper value).
 - Players missing from Mark's personal rankings file (draftees, and the unranked tail past rank 457) keep their score from the other three sources. They are not penalised.
 - **Wants stability and consistency** (Dec 2026): `stab` setting, default 60%.
