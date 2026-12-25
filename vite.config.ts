@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Howes It Going HQ',
-        short_name: 'Howes HQ',
+        name: 'Sippy Cup HQ',
+        short_name: 'Sippy Cup HQ',
         description: 'AFL Fantasy keeper league war room: draft, lineups, trades.',
         theme_color: '#070b16',
         background_color: '#070b16',

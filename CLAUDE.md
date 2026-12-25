@@ -1,4 +1,4 @@
-# Howes It Going HQ: project notes
+# Sippy Cup HQ (formerly Howes It Going HQ): project notes
 
 Read this first in any new session. It holds everything agreed with Mark (the owner) so work can pick up where it left off.
 

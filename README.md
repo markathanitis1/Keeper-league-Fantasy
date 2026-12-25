@@ -1,4 +1,4 @@
-# Howes It Going HQ
+# Sippy Cup HQ
 
 Draft and keeper helper for **The Sippy Cup**, a 12-team AFL Fantasy keeper league.
 

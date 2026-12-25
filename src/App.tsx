@@ -68,7 +68,7 @@ export default function App() {
       <a className="sr" href="#main">Skip to content</a>
       <div className="app">
         <nav className="side" aria-label="Main">
-          <div className="brand"><span className="brand-mark" aria-hidden="true">HQ</span><div><b>Howes It Going HQ</b><span>The Sippy Cup · keeper league</span></div></div>
+          <div className="brand"><span className="brand-mark" aria-hidden="true">HQ</span><div><b>Sippy Cup HQ</b><span>Howes it going · keeper league</span></div></div>
           {NAV.map(n => navBtn(n))}
           <div className="side-foot">{c.P.length} players · {c.TEAMS.length} teams<br />Saved on this device</div>
         </nav>
