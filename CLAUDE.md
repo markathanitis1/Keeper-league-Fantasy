@@ -158,3 +158,4 @@ Optional cloud sync between devices.
 - Rounds 17–24 have matchups only (times TBC). Mark sets them in Lineup → "Game times & who's out" once announced (`S.fix[round]`, slot index or −1 for bye); hand-set times override the fixture per club. Byes come from the fixture (rounds 11–15).
 - `src/engine/round.ts` `roundPlan`: best 22 of players who play; then for each position, pair an emergency whose game ends (≥2h45m) before a starter's game. Leave that spot empty, the emergency covers it; keep him if he beats the starter's projection, else bring the starter in. Gain = E[max(0, X − t)] with X ~ N(proj, spread). Kept if gain ≥ 1.5. Assumes rolling lockout.
 - Optimise saves `sel` and `loops`. Swapping a slot by hand clears loops it touches.
+- Community rankings: `python3 tools/community.py <csv>` re-merges `cr` (updated 25 Dec 2026 with the keeper/dynasty list, 794 players).
