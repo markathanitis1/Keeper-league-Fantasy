@@ -79,16 +79,24 @@ export function Seg<T extends string>({ value, options, onChange, label }: { val
   return <div className="seg" role="group" aria-label={label}>{options.map(([v, l]) => <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>{l}</button>)}</div>;
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, side }: { open: boolean; onClose: () => void; title: string; children: ReactNode; side?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // On a laptop a "side" sheet opens as a panel (not modal), so the page behind stays usable.
+  const panel = !!side && typeof matchMedia !== 'undefined' && matchMedia('(min-width: 1100px)').matches;
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) { if (panel) d.show(); else d.showModal(); }
     if (!open && d.open) d.close();
-  }, [open]);
+  }, [open, panel]);
+  useEffect(() => {
+    if (!open || !panel) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, [open, panel, onClose]);
   return (
-    <dialog ref={ref} className="sheet" aria-label={title} onClose={onClose} onClick={e => { if (e.target === ref.current) onClose(); }}>
+    <dialog ref={ref} className={'sheet' + (panel ? ' side-panel' : '')} aria-label={title} onClose={onClose} onClick={e => { if (e.target === ref.current) onClose(); }}>
       {open && <div className="sheet-in">
         <button className="btn icon ghost sheet-x" onClick={onClose} aria-label="Close"><X size={20} /></button>
         {children}

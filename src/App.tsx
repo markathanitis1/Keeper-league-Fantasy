@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, ClipboardList, Columns3, Radar, Search, Settings as Cog, Shirt, Star, TrendingUp, Undo2, Users } from 'lucide-react';
+import { Palette, ArrowLeftRight, ClipboardList, Columns3, Radar, Search, Settings as Cog, Shirt, Star, TrendingUp, Undo2, Users } from 'lucide-react';
 import { buildCtx } from './engine/league';
-import { DESIGNS } from './engine/types';
-import { loadLeague, undo, useStore } from './store';
+import { DESIGNS, designOf } from './engine/types';
+import { loadLeague, undo, update, useStore } from './store';
 import { AppContext, type AppApi, type Route } from './app-context';
 import { useToast } from './ui/kit';
 import { PlayerSheet } from './screens/PlayerSheet';
@@ -44,7 +44,7 @@ export default function App() {
   useEffect(() => { loadLeague().catch(e => setErr(e.message)); }, []);
   useEffect(() => { const f = () => setRoute(readRoute()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => {
-    const d = DESIGNS.find(x => x.k === (state.design || (state.theme === 'light' ? 'day' : 'night')))!;
+    const d = DESIGNS.find(x => x.k === designOf(state))!;
     document.documentElement.dataset.theme = d.scheme;
     document.documentElement.dataset.design = d.k;
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', d.sw[0]);
@@ -87,6 +87,7 @@ export default function App() {
                   {away != null && <div className={'cell' + (away === 0 ? ' you' : '')}><b>{away === 0 ? 'Now' : away}</b><span>Your pick in</span></div>}
                 </>}
                 {best != null && <div className="cell"><b>{Math.round(best)}</b><span>Your best 22</span></div>}
+                <button className="btn icon" onClick={() => { const i = DESIGNS.findIndex(x => x.k === designOf(state)), nx = DESIGNS[(i + 1) % DESIGNS.length]; update(() => ({ design: nx.k })); toast.show(`Colours: ${nx.name}`); }} aria-label="Next colour scheme" title="Next colour scheme"><Palette size={18} /></button>
                 <button className="btn icon" onClick={() => { if (undo()) toast.show('Undone'); else toast.show('Nothing to undo'); }} aria-label="Undo last pick or trade" title="Undo last pick or trade"><Undo2 size={18} /></button>
               </div>
             </div>

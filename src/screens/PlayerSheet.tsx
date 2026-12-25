@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Columns3, Lock, Plus } from 'lucide-react';
 import { useApp } from '../app-context';
-import { Face, PlayerTags, PosBadges, Seg, Sheet, Spark, StarBtn, savePhoto } from '../ui/kit';
+import { Face, PlayerTags, PosBadges, Seg, Sheet, Spark, StarBtn, posColour, savePhoto } from '../ui/kit';
 import { FormBars, PctBars, RangeBar, Waterfall } from '../ui/charts';
 import { availRank, explain, keeperLine, percentiles, range } from '../engine/insight';
 import { KEEP_MAX } from '../engine/types';
@@ -12,7 +12,7 @@ import { sgn } from '../engine/model';
 export function PlayerSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { c } = useApp();
   const p = id ? c.byId[id] : null;
-  return <Sheet open={!!p} onClose={onClose} title={p ? p.name : 'Player'}>{p && <Body id={p.id} onClose={onClose} />}</Sheet>;
+  return <Sheet side open={!!p} onClose={onClose} title={p ? p.name : 'Player'}>{p && <Body id={p.id} onClose={onClose} />}</Sheet>;
 }
 
 function Body({ id, onClose }: { id: string; onClose: () => void }) {
@@ -30,7 +30,7 @@ function Body({ id, onClose }: { id: string; onClose: () => void }) {
   const stat = (label: string, v: unknown, cls = '') => <div className="stat"><b className={cls}>{v == null || v === '' ? '–' : String(v)}</b><span>{label}</span></div>;
 
   return (
-    <div className="stack" style={{ gap: 18 }}>
+    <div className="stack" style={{ gap: 18, ['--pc' as string]: posColour(p) }}>
       <div className="row" style={{ gap: 14, alignItems: 'center', paddingRight: 44 }}>
         <button className="btn ghost" style={{ all: 'unset', cursor: 'pointer', position: 'relative' }} onClick={() => file.current?.click()} aria-label={`Add a photo of ${p.name}`}>
           <Face p={p} size="lg" />

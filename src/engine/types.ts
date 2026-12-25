@@ -48,14 +48,16 @@ export interface Player extends RawPlayer {
   hype: boolean;
 }
 
-export type Design = 'night' | 'mcg' | 'sherrin' | 'flood' | 'day';
+export type Design = 'boss' | 'mcg' | 'sherrin' | 'flood' | 'day';
 export const DESIGNS: { k: Design; name: string; blurb: string; scheme: 'dark' | 'light'; sw: string[] }[] = [
-  { k: 'night', name: 'Night Game', blurb: 'Deep navy with a hot pink accent', scheme: 'dark', sw: ['#060a14', '#0f1729', '#ff3b5c', '#ffc53d'] },
-  { k: 'mcg', name: 'Grand Final', blurb: 'Navy and gold, premiership feel', scheme: 'dark', sw: ['#07112a', '#0e1d42', '#f2b705', '#7fb3ff'] },
-  { k: 'sherrin', name: 'Sherrin', blurb: 'Warm leather red and tan', scheme: 'dark', sw: ['#140b09', '#221410', '#e8432b', '#f2c27a'] },
-  { k: 'flood', name: 'Floodlights', blurb: 'Black glass with electric green', scheme: 'dark', sw: ['#040607', '#0d1214', '#2cf58b', '#4fd8ff'] },
-  { k: 'day', name: 'Day Game', blurb: 'Bright, clean and green', scheme: 'light', sw: ['#f4f1ea', '#ffffff', '#0b7a3b', '#c27a00'] }
+  { k: 'boss', name: 'Hugo Boss', blurb: 'Midnight with violet and mint', scheme: 'dark', sw: ['#0b0b12', '#15151f', '#7c5cff', '#00e0b8'] },
+  { k: 'mcg', name: 'Grand Final', blurb: 'Navy and premiership gold', scheme: 'dark', sw: ['#06102a', '#0e1d42', '#f2b705', '#5aa9ff'] },
+  { k: 'sherrin', name: 'Sherrin', blurb: 'Leather red and warm tan', scheme: 'dark', sw: ['#140b09', '#231511', '#ff5233', '#f2c27a'] },
+  { k: 'flood', name: 'Floodlights', blurb: 'Black glass, electric green', scheme: 'dark', sw: ['#040607', '#0e1416', '#2cf58b', '#4fd8ff'] },
+  { k: 'day', name: 'Day Game', blurb: 'Bright, clean and green', scheme: 'light', sw: ['#f5f3ee', '#ffffff', '#0b7a3b', '#2563eb'] }
 ];
+/** The design in use: old saves ('night', or the light theme) map onto the current five. */
+export const designOf = (s: { design?: string; theme?: string }): Design => (DESIGNS.some(d => d.k === s.design) ? (s.design as Design) : s.theme === 'light' ? 'day' : 'boss');
 
 export interface Gut { early?: number; adj?: number; note?: string; out?: number; temp?: number /* late role or form spike won't last */ }
 

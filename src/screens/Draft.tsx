@@ -1,12 +1,13 @@
 import { isBreakout } from '../engine/model';
 import { useMemo, useState } from 'react';
-import { Search, SkipForward } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useApp } from '../app-context';
-import { crossCheck, recommend, type XRow } from '../engine/analysis';
-import { draftPlayer, passPick } from '../actions';
+import { crossCheck, type XRow } from '../engine/analysis';
+import { draftPlayer } from '../actions';
 import { Face, PlayerTags, PosBadges, Seg, StarBtn, posColour, who } from '../ui/kit';
 import { DraftGrid, Tiers } from './DraftViews';
-import { goneBeforeMine, myPickPlan } from '../engine/insight';
+import { DraftDash } from './DraftDash';
+import { goneBeforeMine } from '../engine/insight';
 import type { Player } from '../engine/types';
 
 type Tab = 'board' | 'tiers' | 'grid' | 'check' | 'log';
@@ -14,66 +15,17 @@ type PosF = 'ALL' | 'DEF' | 'MID' | 'RUC' | 'FWD';
 type Sort = 'dr' | 'proj' | 'kv' | 'er' | 'cr' | 'kr' | 'a';
 
 export function Draft() {
-  const { c, clockOverride, setClockOverride, toast, openPlayer } = useApp();
+  const { c, clockOverride, setClockOverride, toast } = useApp();
   const [tab, setTab] = useState<Tab>('board');
-  const me = c.S.me, ct = c.clockTeam(clockOverride), mine = ct === me;
+  const me = c.S.me, ct = c.clockTeam(clockOverride);
   const n = c.S.draft.length, done = c.S.order.length > 0 && n >= c.S.order.length;
-  const { recs, avgAge, note } = recommend(c, me || ct);
   const draft = (p: Player) => { draftPlayer(c, p.id, ct); setClockOverride(''); toast(`${p.name} to ${ct === me ? 'you' : ct}`); };
   const upNext = c.S.order.slice(n, n + 10).map((t, i) => ({ k: n + i, t }));
-  const full = c.spots(ct) === 0;
 
   return (
     <div className="split">
       <div className="stack">
-        {!done && (
-          <section className={'clockcard' + (mine ? ' mine' : '')} aria-label="On the clock">
-            <div className="row" style={{ alignItems: 'flex-start' }}>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div className="kicker">Pick {n + 1} · Round {Math.floor(n / 12) + 1} · On the clock</div>
-                <div className="team">{mine ? 'You’re on the clock' : ct}</div>
-                <p className="m">{mine ? `Best 22 now ${Math.round(c.teamLineup(me).total)} · list age ${avgAge.toFixed(1)} · ${c.spots(me)} spots to fill` : `${c.coach[ct] ? 'Coach ' + c.coach[ct] + ' · ' : ''}${c.spots(ct)} spots to fill · ${c.picksLeft(ct)} picks left`}</p>
-                {full && <p className="tag hot" style={{ marginTop: 8 }}>{ct} has a full list: this pick is spare. Pass it or record a trade.</p>}
-              </div>
-              <div className="row">
-                {!c.S.order.length && (
-                  <label className="fld" style={{ minWidth: 180 }}>Team picking
-                    <select className="input" value={ct} onChange={e => setClockOverride(e.target.value)}>{c.TEAMS.map(t => <option key={t}>{t}</option>)}</select>
-                  </label>
-                )}
-                <button className="btn" onClick={() => { passPick(ct); toast('Pick passed'); }}><SkipForward size={16} aria-hidden="true" />Pass</button>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {!done && (
-          <section aria-labelledby="recs-h">
-            <div className="section-h"><div><h2 id="recs-h">Best picks {mine || !me ? 'now' : 'for you'}</h2><p className="sm">{note}</p></div></div>
-            <div className="recs">
-              {recs.map(({ p, fills, gone }, i) => (
-                <article key={p.id} className={'rec' + (i ? '' : ' best')}>
-                  <div className="top-row">
-                    <Face p={p} />
-                    <div style={{ minWidth: 0 }}>
-                      <div className="sm m">{i ? `Option ${i + 1}` : 'Top pick'} · {who(p)}</div>
-                      <h3><button style={{ all: 'unset', cursor: 'pointer' }} onClick={() => openPlayer(p.id)}>{p.name}</button></h3>
-                    </div>
-                    <span style={{ position: 'absolute', top: 6, right: 6 }}><StarBtn id={p.id} name={p.name} /></span>
-                  </div>
-                  <div className="nums"><span className="big">{p.proj}</span><span className="m sm">2027 proj<br />KV {p.kv}</span><span className="spacer" /><PosBadges pos={p.pos} /></div>
-                  <div className="tags">
-                    {fills && <span className="tag ok">Fills {fills}</span>}
-                    {gone === true && <span className="tag hot">Likely gone before your pick</span>}
-                    {gone === false && <span className="tag ok">Should reach you</span>}
-                  </div>
-                  <PlayerTags p={p} max={3} />
-                  <button className={'btn ' + (i ? '' : 'pri')} onClick={() => draft(p)}>{mine ? 'Draft him' : `Draft for ${ct}`}</button>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
+        {!done && <DraftDash onDraft={draft} onGrid={() => setTab('grid')} />}
 
         <section aria-label="Players">
           <div className="section-h">
@@ -98,11 +50,6 @@ export function Draft() {
               </div>
             )) : <p className="m">No picks left.</p>}
           </div>
-        </div>
-        <div className="card">
-          <div className="card-h"><h3>Your pick plan</h3><p>{c.myPicks().length} picks for {c.spots(me)} spots{c.myPicks().length > c.spots(me) ? `: ${c.myPicks().length - c.spots(me)} spare to trade` : ''}. Who the mock expects at each.</p></div>
-          <AsidePlan />
-          <button className="btn small" style={{ marginTop: 10 }} onClick={() => setTab('grid')}>See the full draft grid</button>
         </div>
         <div className="card">
           <div className="card-h"><h3>Latest picks</h3></div>
@@ -242,19 +189,3 @@ function LogList({ limit }: { limit?: number }) {
 }
 function Log() { return <div className="card"><LogList /></div>; }
 
-function AsidePlan() {
-  const { c, openPlayer } = useApp();
-  const plan = myPickPlan(c).slice(0, 6);
-  if (!plan.length) return <p className="m sm">No picks left.</p>;
-  return (
-    <div className="list">
-      {plan.map(x => (
-        <div key={x.k} className={'li' + (x.p ? ' click' : '')} onClick={x.p ? () => openPlayer(x.p!.id) : undefined}>
-          <span className="num" style={{ width: 38, color: 'var(--hi)' }}>#{x.k + 1}</span>
-          {x.p ? <Face p={x.p} size="sm" /> : null}
-          <div className="grow"><div className="name">{x.p ? x.p.name : 'Spare pick'}</div><div className="sub">{x.p ? `${x.p.p} · ${x.p.proj} proj` : 'List full: trade it'}</div></div>
-        </div>
-      ))}
-    </div>
-  );
-}
