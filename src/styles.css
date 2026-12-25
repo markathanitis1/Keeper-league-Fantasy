@@ -594,3 +594,4 @@ body { background-attachment: fixed; }
   .oval.stadium .grow-row .lbl { display: none; }
 }
 .card.click.row { flex-wrap: nowrap; }
+.tag.tgt { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--ink); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); }

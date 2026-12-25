@@ -91,6 +91,8 @@ export interface State {
   dnp: Record<string, string[]>;
   loops: Loop[];
   seeded?: number;
+  /** Target pick window per shortlisted player (id → label), e.g. 'Pick 20'. */
+  tgt?: Record<string, string>;
   t: number;
 }
 

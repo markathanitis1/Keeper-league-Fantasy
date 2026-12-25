@@ -60,7 +60,7 @@ export function Shortlist() {
 
       <section>
         <div className="section-h">
-          <div><h2>Your shortlist</h2><p>In your order. Use the arrows to rank them. Availability comes from the mock draft and updates after every pick.</p></div>
+          <div><h2>Your shortlist</h2><p>Ranked by when to take each player (your target pick is on each row). Use the arrows to change the order. Availability comes from the mock draft and updates after every pick.</p></div>
           <div className="row">
             <Seg label="Position" value={pos} onChange={setPos} options={[['ALL', 'All'], ['DEF', 'DEF'], ['MID', 'MID'], ['RUC', 'RUC'], ['FWD', 'FWD']]} />
             <label className="chk"><input type="checkbox" checked={hideGone} onChange={e => setHideGone(e.target.checked)} /> Hide drafted</label>
@@ -81,7 +81,7 @@ export function Shortlist() {
                 <div style={{ minWidth: 0 }} className="click" onClick={() => openPlayer(p.id)}>
                   <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><b style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</b><PosBadges pos={p.pos} /></div>
                   <div className="sm m">{p.c} · {p.a}yo · KV {p.kv}{availRank(c, p) ? ` · board rank ${availRank(c, p)}` : ''}</div>
-                  <div style={{ marginTop: 3 }}><span className={'status ' + a.cls}>{a.text}</span></div>
+                  <div className="row" style={{ marginTop: 3, gap: 6 }}>{c.S.tgt?.[p.id] && <span className="tag tgt">Target: {c.S.tgt[p.id]}</span>}<span className={'status ' + a.cls}>{a.text}</span></div>
                   <div style={{ marginTop: 4 }}><PlayerTags p={p} max={2} /></div>
                 </div>
                 <div className="rng-cell"><RangeBar p={p} r={r} compact /><div className="sm m">{r.label} · {r.lo}–{r.hi}</div></div>

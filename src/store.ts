@@ -77,10 +77,21 @@ export async function loadLeague() {
   commit();
 }
 
+/** Mark's ranked shortlist (25 Dec 2026), grouped by the pick he should take each player at (from the mock). */
+const RANKED: [string, string[]][] = [
+  ['If he slips to 10', ['Mitch Georgiades', 'Paul Curtis', 'Cody Walker', 'Hugo Hall-Kahan', 'Dougie Cochrane', 'Ethan Drever', 'Heath Mellody', 'Ethan Matthews']],
+  ['Picks 10–12', ['Lachie Schultz', 'Jack Viney', 'Cooper Lord', 'Josh Lindsay']],
+  ['Pick 20', ['Kai Lohmann', 'Jesse Dattoli']],
+  ['Picks 27–29', ['Nate Caddy', 'Roan Steele', 'Cooper Hynes', 'Jai Serong', 'Jordan Ridley']],
+  ['Picks 53–62', ['Luke Pedlar', 'Peter Wright', 'Sam Draper', 'Sam Marshall', 'Jaxon Prior', 'Mason Redman', 'Jack Lukosius']],
+  ['Picks 92+', ['Jack Macrae', 'Jack Crisp', 'Rhyan Mansell']],
+  ['Late or free agent', ['Flynn Riley', 'Matt Flynn', 'Billy Dowling', "Nathan O'Driscoll", 'Harry Van Hattum']]
+];
+
 /** One-off starting calls, the same ones the first version of the app made. */
 function seed() {
   const done = state.seeded ?? 0;
-  if (!league || done >= 7) return;
+  if (!league || done >= 8) return;
   const id = (n: string) => { const p = league!.players.find(x => x.n.toLowerCase() === n.toLowerCase()); return p ? p.n + '|' + p.c : null; };
   const gut: Record<string, Gut> = { ...state.gut };
   const put = (n: string, g: Gut) => { const k = id(n); if (k && !gut[k]) gut[k] = g; };
@@ -91,9 +102,19 @@ function seed() {
   if (done < 4) { const k = id('Peter Wright'); if (k && !fav.includes(k)) fav = [...fav, k]; }
   if (done < 5) { const k = id('Flynn Riley'); if (k && !fav.includes(k)) fav = [...fav, k]; put('Mitch Edwards', { note: 'Rowan Marshall now at Geelong: less ruck time' }); }
   if (done < 5) put('Jai Serong', { temp: 1, note: 'Late CBA and scoring spike came with Sydney outs: won’t hold' });
-  if (done < 6) ['Kai Lohmann', 'Cooper Trembath', 'Billy Dowling', 'Matt Flynn', 'Flynn Riley'].forEach(n => { const k = id(n); if (k && !fav.includes(k)) fav = [...fav, k]; });
+  if (done < 6) ['Kai Lohmann', 'Billy Dowling', 'Matt Flynn', 'Flynn Riley'].forEach(n => { const k = id(n); if (k && !fav.includes(k)) fav = [...fav, k]; });
   if (done < 7) ['Cooper Hynes', 'Roan Steele'].forEach(n => { const k = id(n); if (k && !fav.includes(k)) fav = [...fav, k]; });
-  if (done >= 1) { state = { ...state, gut, fav, seeded: 7 }; return; }
+  // Round 8 (25 Dec 2026): Mark's shortlist ranked by when to take each player, saved to every device.
+  let tgt = state.tgt || {};
+  if (done < 8) {
+    put('Roan Steele', { adj: 5, note: 'Looks good on the track' });
+    const ranked: string[] = [];
+    tgt = { ...tgt };
+    for (const [label, names] of RANKED) for (const n of names) { const k = id(n); if (k) { ranked.push(k); tgt[k] = label; } }
+    const tremb = id('Cooper Trembath');
+    fav = [...ranked, ...fav.filter(k => !ranked.includes(k) && k !== tremb)];
+  }
+  if (done >= 1) { state = { ...state, gut, fav, tgt, seeded: 8 }; return; }
   ['Cody Walker', 'Ethan Drever', 'Heath Mellody', 'Dougie Cochrane'].forEach(n => put(n, { early: 2 }));
   ['Caylen Murray', 'Ethan Matthews'].forEach(n => put(n, { early: 1 }));
   put('Will Setterfield', { adj: -10, note: 'Essendon going young, role at risk' });
@@ -104,7 +125,7 @@ function seed() {
   ['Jordan de Goey', 'Kane Farrell', 'Logan Evans', 'Ollie Hollands'].forEach(n => { const k = id(n); if (k && !flag[k]) flag[k] = 'sell'; });
   const sw = id('Sam Swadling');
   if (sw) promo[sw] = 1;
-  state = { ...state, gut, flag, promo, fav, seeded: 7 };
+  state = { ...state, gut, flag, promo, fav, tgt, seeded: 8 };
 }
 
 /* ---------- backup: everything in one file, to move between devices ---------- */
