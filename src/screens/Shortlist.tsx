@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Columns3, Star } from 'lucide-react';
 import { useApp } from '../app-context';
 import { draftPlayer, moveFav, toggleCmp, toggleFav } from '../actions';
-import { availRank, range } from '../engine/insight';
+import { availRank, range, waitAdvice } from '../engine/insight';
 import { availability } from '../ui/status';
 import { Face, PlayerTags, PosBadges, Seg, StarBtn, posColour } from '../ui/kit';
 import { RangeBar } from '../ui/charts';
@@ -81,7 +81,7 @@ export function Shortlist() {
                 <div style={{ minWidth: 0 }} className="click" onClick={() => openPlayer(p.id)}>
                   <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><b style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</b><PosBadges pos={p.pos} /></div>
                   <div className="sm m">{p.c} · {p.a}yo · KV {p.kv}{availRank(c, p) ? ` · board rank ${availRank(c, p)}` : ''}</div>
-                  <div className="row" style={{ marginTop: 3, gap: 6 }}>{c.S.tgt?.[p.id] && <span className="tag tgt">Target: {c.S.tgt[p.id]}</span>}<span className={'status ' + a.cls}>{a.text}</span></div>
+                  <div className="row" style={{ marginTop: 3, gap: 6 }}>{c.S.tgt?.[p.id] && <span className="tag tgt">Target: {c.S.tgt[p.id]}</span>}{(() => { const w = waitAdvice(c, p); return w && <span className={'tag ' + (w.now ? 'hot' : 'ok')} title={w.text}>{w.short}</span>; })()}<span className={'status ' + a.cls}>{a.text}</span></div>
                   <div style={{ marginTop: 4 }}><PlayerTags p={p} max={2} /></div>
                 </div>
                 <div className="rng-cell"><RangeBar p={p} r={r} compact /><div className="sm m">{r.label} · {r.lo}–{r.hi}</div></div>

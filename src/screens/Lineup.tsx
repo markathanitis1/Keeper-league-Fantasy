@@ -10,71 +10,16 @@ import { BYE, CLUBS, GAME_SLOTS, beatChance, hasTimes, plays, roundPlan, roundTi
 import { CalendarClock } from 'lucide-react';
 import type { Loop } from '../engine/types';
 
-/* A full stadium: stands with a crowd, roof, light towers, the fence with signage, then the oval. */
-const CROWD = ['#ff3b5c', '#ffffff', '#ffc53d', '#5cc8ff', '#1b2440', '#b794ff', '#e8e8e8', '#2a3556'];
-const crowdDots = (() => {
-  // Deterministic pseudo-random crowd so it doesn't shimmer between renders.
-  let x = 7; const r = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
-  const out: [number, number, string][] = [];
-  for (let i = 0; i < 1500; i++) {
-    const t = r() * Math.PI * 2, k = r() < 0.4 ? 0.805 + r() * 0.06 : 0.885 + r() * 0.065;
-    out.push([150 + Math.cos(t) * 150 * k, 200 + Math.sin(t) * 200 * k, CROWD[Math.floor(r() * CROWD.length)]]);
-  }
-  return out;
-})();
-const PITCH = (
-  <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <pattern id="mow" width="300" height="34" patternUnits="userSpaceOnUse"><rect width="300" height="17" fill="#33a058" /><rect y="17" width="300" height="17" fill="#2c9050" /></pattern>
-      <pattern id="mow2" width="34" height="400" patternUnits="userSpaceOnUse"><rect width="17" height="400" fill="#fff" fillOpacity=".035" /></pattern>
-      <pattern id="seats" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="3" fill="#1a2035" /><rect width="3" height="1.4" fill="#262e4a" /></pattern>
-      <radialGradient id="vig" cx="50%" cy="50%" r="55%"><stop offset="60%" stopColor="#000" stopOpacity="0" /><stop offset="100%" stopColor="#000" stopOpacity=".28" /></radialGradient>
-      <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#fff8d8" stopOpacity=".55" /><stop offset="100%" stopColor="#fff8d8" stopOpacity="0" /></radialGradient>
-      <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4462" /><stop offset="1" stopColor="#1c2238" /></linearGradient>
-      <clipPath id="grass"><ellipse cx="150" cy="200" rx="112" ry="156" /></clipPath>
-    </defs>
-    <rect width="300" height="400" fill="#0b0f1c" />
-    {/* roof and upper stand */}
-    <ellipse cx="150" cy="200" rx="150" ry="200" fill="url(#roof)" />
-    <ellipse cx="150" cy="200" rx="143" ry="191" fill="url(#seats)" />
-    {crowdDots.map(([cx, cy, f], i) => <rect key={i} x={cx} y={cy} width="1.7" height="1.5" rx=".5" fill={f} opacity=".9" />)}
-    {/* concourse between tiers */}
-    <ellipse cx="150" cy="200" rx="131" ry="176" fill="none" stroke="#0b0f1c" strokeWidth="3" />
-    <ellipse cx="150" cy="200" rx="131" ry="176" fill="none" stroke="#ffffff" strokeOpacity=".08" strokeWidth=".6" />
-    {/* fence and signage */}
-    <ellipse cx="150" cy="200" rx="119" ry="164" fill="#11182b" />
-    <ellipse cx="150" cy="200" rx="117" ry="162" fill="none" stroke="var(--acc)" strokeWidth="3" strokeDasharray="22 6" opacity=".9" />
-    {/* grass */}
-    <g clipPath="url(#grass)">
-      <rect width="300" height="400" fill="url(#mow)" /><rect width="300" height="400" fill="url(#mow2)" /><rect width="300" height="400" fill="url(#vig)" />
-    </g>
-    <g fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="1.3" vectorEffect="non-scaling-stroke">
-      <ellipse cx="150" cy="200" rx="108" ry="151" />
-      <g clipPath="url(#grass)"><ellipse cx="150" cy="49" rx="92" ry="112" /><ellipse cx="150" cy="351" rx="92" ry="112" /></g>
-      <rect x="122" y="172" width="56" height="56" /><circle cx="150" cy="200" r="11" /><circle cx="150" cy="200" r="3" />
-      <rect x="138" y="49" width="24" height="12" /><rect x="138" y="339" width="24" height="12" />
-    </g>
-    {/* goal and behind posts */}
-    <g stroke="#fff" strokeLinecap="round">
-      {[132, 144, 156, 168].map((x, i) => <line key={'t' + x} x1={x} y1="49" x2={x} y2={i === 1 || i === 2 ? 36 : 41} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />)}
-      {[132, 144, 156, 168].map((x, i) => <line key={'b' + x} x1={x} y1="351" x2={x} y2={i === 1 || i === 2 ? 364 : 359} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />)}
-    </g>
-    {/* light towers */}
-    {[[22, 36], [278, 36], [22, 364], [278, 364]].map(([x, y]) => <g key={x + '-' + y}><ellipse cx={x} cy={y} rx="40" ry="44" fill="url(#glow)" /><rect x={x - 7} y={y - 4} width="14" height="8" rx="1.5" fill="#fffbe6" stroke="#9aa2b8" strokeWidth=".6" /></g>)}
-  </svg>
-);
-
-const ROWS: [string[], string][] = [
-  [['FWD0', 'FWD1', 'FWD2'], 'FF'], [['FWD3', 'FWD4', 'FWD5'], 'HF'], [['MID0', 'MID1', 'MID2', 'MID3'], 'C'], [['RUC0'], 'R'],
-  [['MID4', 'MID5', 'MID6', 'MID7'], 'C'], [['DEF0', 'DEF1', 'DEF2'], 'HB'], [['DEF3', 'DEF4', 'DEF5'], 'FB']
-];
 const short = (p: Player) => p.name.split(' ')[0][0] + '. ' + p.name.split(' ').slice(1).join(' ');
+
+import { Ground, VENUES, type VenueKey } from '../ui/Ground';
 
 export function Lineup() {
   const { c, toast, openPlayer } = useApp();
   const [slot, setSlot] = useState<string | null>(null);
   const [roundOpen, setRoundOpen] = useState(false);
   if (!c.S.me) return <p className="empty">Choose your team in Settings first.</p>;
+  const venue = (c.S.venue || 'mcg') as VenueKey;
   const round = c.S.round || 1, times = roundTimes(c, round), timed = hasTimes(c, round);
   const plan = roundPlan(c, round);
   const sel = currentSel(c), on = (k: string) => c.byId[sel[k]];
@@ -120,10 +65,10 @@ export function Lineup() {
           <div className="row"><span className="big">{Math.round(total)}</span><button className="btn pri" onClick={() => { update(() => ({ sel: plan.sel, loops: plan.loops })); toast(plan.loops.length ? `Optimised with ${plan.loops.length} loophole${plan.loops.length > 1 ? 's' : ''} planned` : plan.unknown ? 'Optimised. Add game times to plan loopholes.' : 'Optimised: no loophole worth running this round'); }}><WandSparkles size={16} aria-hidden="true" />Optimise</button></div>
         </div>
         {total < best - 0.5 && <p className="tag hot" style={{ alignSelf: 'flex-start', fontSize: 13 }}>{Math.round(best - total)} points below your best. Press Optimise.</p>}
-        <div className="oval stadium" role="group" aria-label="Your 22 on the ground">
-          {PITCH}
-          {ROWS.map(([ks, l], i) => <div key={l + ks[0]} className={'grow-row' + (i === 0 || i === ROWS.length - 1 ? ' edge' : '')}><span className="lbl" aria-hidden="true">{l}</span>{ks.map(chip)}</div>)}
+        <div className="venue-pick" role="radiogroup" aria-label="Ground">
+          {VENUES.map(v => <button key={v.k} role="radio" aria-checked={venue === v.k} className={'vchip' + (venue === v.k ? ' on' : '')} onClick={() => update(() => ({ venue: v.k }))}>{v.name}</button>)}
         </div>
+        <Ground venue={venue} chip={chip} label="Your 22" />
         <LoopCard loops={loops} planned={plan.loops} unknown={plan.unknown} onTimes={() => setRoundOpen(true)} />
       </div>
       <aside className="stack">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Palette, ArrowLeftRight, ClipboardList, Columns3, Radar, Search, Settings as Cog, Shirt, Star, TrendingUp, Undo2, Users } from 'lucide-react';
+import { Zap, Palette, ArrowLeftRight, ClipboardList, Columns3, Radar, Search, Settings as Cog, Shirt, Star, TrendingUp, Undo2, Users } from 'lucide-react';
 import { buildCtx } from './engine/league';
 import { DESIGNS, designOf } from './engine/types';
 import { loadLeague, undo, update, useStore } from './store';
@@ -16,6 +16,7 @@ import { Settings } from './screens/Settings';
 import { Shortlist } from './screens/Shortlist';
 import { Compare } from './screens/Compare';
 import { Players } from './screens/Players';
+import { DraftDay } from './screens/DraftDay';
 
 const NAV: { r: Route; label: string; short: string; icon: typeof Users; mobile: boolean }[] = [
   { r: 'draft', label: 'Draft room', short: 'Draft', icon: ClipboardList, mobile: true },
@@ -39,6 +40,7 @@ export default function App() {
   const [player, setPlayer] = useState<string | null>(null);
   const [photoTick, setPhotoTick] = useState(0);
   const [clockOverride, setClockOverride] = useState('');
+  const [dday, setDday] = useState(false);
   const toast = useToast();
 
   useEffect(() => { loadLeague().catch(e => setErr(e.message)); }, []);
@@ -87,6 +89,7 @@ export default function App() {
                   {away != null && <div className={'cell' + (away === 0 ? ' you' : '')}><b>{away === 0 ? 'Now' : away}</b><span>Your pick in</span></div>}
                 </>}
                 {best != null && <div className="cell"><b>{Math.round(best)}</b><span>Your best 22</span></div>}
+                {!draftDone && <button className="btn pri dday-btn" onClick={() => setDday(true)} title="Draft day mode"><Zap size={16} aria-hidden="true" /><span>Draft day</span></button>}
                 <button className="btn icon" onClick={() => { const i = DESIGNS.findIndex(x => x.k === designOf(state)), nx = DESIGNS[(i + 1) % DESIGNS.length]; update(() => ({ design: nx.k })); toast.show(`Colours: ${nx.name}`); }} aria-label="Next colour scheme" title="Next colour scheme"><Palette size={18} /></button>
                 <button className="btn icon" onClick={() => { if (undo()) toast.show('Undone'); else toast.show('Nothing to undo'); }} aria-label="Undo last pick or trade" title="Undo last pick or trade"><Undo2 size={18} /></button>
               </div>
@@ -96,6 +99,7 @@ export default function App() {
         </div>
         <nav className="bottom" aria-label="Main">{NAV.filter(n => n.mobile).map(n => navBtn(n, true))}</nav>
       </div>
+      {dday && <DraftDay onClose={() => setDday(false)} />}
       <PlayerSheet id={player} onClose={() => setPlayer(null)} />
       {toast.node}
     </AppContext.Provider>

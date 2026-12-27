@@ -84,6 +84,8 @@ export interface State {
   gut: Record<string, Gut>;
   theme: 'dark' | 'light' | 'system';
   design?: Design;
+  /** Ground drawn on the lineup page. */
+  venue?: string;
   fav: string[];
   cmp: string[];
   round: number;

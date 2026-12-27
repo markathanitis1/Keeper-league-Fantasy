@@ -1,7 +1,7 @@
 import { SkipForward, Sparkles } from 'lucide-react';
 import { useApp } from '../app-context';
 import { recommend } from '../engine/analysis';
-import { myPickPlan } from '../engine/insight';
+import { myPickPlan, waitAdvice } from '../engine/insight';
 import { passPick } from '../actions';
 import { Face, PlayerTags, PosBadges, StarBtn, posColour, who } from '../ui/kit';
 import type { Line, Player } from '../engine/types';
@@ -50,6 +50,7 @@ export function DraftDash({ onDraft, onGrid }: { onDraft: (p: Player) => void; o
               <div><b>{top.p.kv}</b><span>Keeper value</span></div>
               <div><b>{availRank ? ord(availRank) : '–'}</b><span>On the board</span></div>
             </div>
+            {(() => { const w = waitAdvice(c, top.p); return w && <div className={'wait ' + (w.now ? 'now' : 'later')}><b>{w.short}</b> {w.text}</div>; })()}
             <div className="hero-tags">
               {top.fills && <span className="tag ok">Fills {top.fills}</span>}
               {top.gone === true && <span className="tag hot">Likely gone before your pick</span>}
@@ -118,7 +119,7 @@ export function DraftDash({ onDraft, onGrid }: { onDraft: (p: Player) => void; o
               <div className="fc-face"><Face p={p} size="lg" /></div>
               <div className="fc-nm"><span>{p.name.split(' ')[0]}</span><b>{p.name.split(' ').slice(1).join(' ')}</b></div>
               <div className="fc-st"><div><b>{p.a}</b>age</div><div><b>{p.kv}</b>kv</div><div><b>{p.c}</b>club</div></div>
-              <div className="fc-tag">{gone === true ? 'Likely gone before you' : fills ? `Fills ${fills}` : gone === false ? 'Should reach you' : `Option ${i + 2}`}</div>
+              <div className="fc-tag">{(() => { const w = waitAdvice(c, p); return w ? w.short : gone === true ? 'Likely gone before you' : fills ? `Fills ${fills}` : `Option ${i + 2}`; })()}</div>
               <div className="row" style={{ gap: 6 }} onClick={e => e.stopPropagation()}>
                 <button className="btn small grow" onClick={() => onDraft(p)}>Draft</button>
                 <StarBtn id={p.id} name={p.name} />

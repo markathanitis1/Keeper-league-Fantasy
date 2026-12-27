@@ -161,3 +161,20 @@ export function keeperLine(c: Ctx, team: string): KeeperLine {
   m.set(team, res);
   return res;
 }
+
+/* ---------- take now or wait ---------- */
+export interface WaitAdvice { now: boolean; pick: number; next: number; text: string; short: string }
+/** Should Mark take this player at his next pick, or can he wait until the one after? From the mock draft. */
+export function waitAdvice(c: Ctx, p: Player): WaitAdvice | null {
+  if (!c.S.me || c.owner(p)) return null;
+  const { out } = simulate(c);
+  const mine = out.filter(o => o.t === c.S.me);
+  if (mine.length < 2) return null;
+  const cur = mine[0].k, nxt = mine[1].k;
+  const hit = out.find(o => o.p?.id === p.id);
+  const goneAt = hit && hit.t !== c.S.me ? hit.k : null;
+  const pick = cur + 1, next = nxt + 1;
+  if (goneAt != null && goneAt < cur) return { now: true, pick, next, short: `Likely gone before #${pick}`, text: `The mock has him gone at #${goneAt + 1}, before your #${pick}. Only yours if he slips.` };
+  if (goneAt != null && goneAt < nxt) return { now: true, pick, next, short: `Take at #${pick}`, text: `Take him at #${pick}: the mock has him gone at #${goneAt + 1}, before your next pick (#${next}).` };
+  return { now: false, pick, next, short: `Can wait to #${next}`, text: `He should still be there at #${next}, so you can use #${pick} on someone who won't last.` };
+}
